@@ -1,0 +1,63 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { AppShell } from "@/components/AppShell";
+import { GRADE_LABELS, KIND_LABELS, STATUS_LABELS } from "@/lib/grading";
+
+export const Route = createFileRoute("/_authenticated/parent")({
+  head: () => ({ meta: [{ title: "متابعة الأبناء — تاج الوقار" }, { name: "description", content: "حضور أبنائك وإنجازهم اليومي في الحفظ." }, { property: "og:title", content: "متابعة الأبناء — تاج الوقار" }, { property: "og:description", content: "حضور أبنائك وإنجازهم اليومي في الحفظ." }] }),
+  component: () => <AppShell title="أبنائي" staffOnly={false}>{() => <Parent />}</AppShell>,
+});
+
+function Parent() {
+  const qc = useQueryClient();
+  const { data } = useQuery({
+    queryKey: ["parent"],
+    queryFn: async () => {
+      const { data: u } = await supabase.auth.getUser();
+      const { data: kids } = await supabase.from("students").select("id, full_name").eq("guardian_user_id", u.user?.id ?? "");
+      const ids = (kids ?? []).map((k) => k.id);
+      if (!ids.length) return { kids: [], rec: [], att: [] };
+      const [rec, att] = await Promise.all([
+        supabase.from("recitations").select("*, surah:surahs(name)").in("student_id", ids).order("created_at", { ascending: false }).limit(30),
+        supabase.from("attendance").select("student_id, date, status").in("student_id", ids).order("date", { ascending: false }).limit(60),
+      ]);
+      return { kids: kids ?? [], rec: rec.data ?? [], att: att.data ?? [] };
+    },
+  });
+  useEffect(() => {
+    const t = setInterval(() => qc.invalidateQueries({ queryKey: ["parent"] }), 30000);
+    return () => clearInterval(t);
+  }, [qc]);
+
+  if (data && !data.kids.length) return <p className="rounded-2xl border bg-card p-5 text-muted-foreground">لم يُربط بك أي طالب بعد. اطلب من المدرسة تسجيل بريدك كبريد ولي الأمر.</p>;
+  return (
+    <div className="space-y-6">
+      {data?.kids.map((k) => {
+        const att = data.att.filter((a) => a.student_id === k.id);
+        const rec = data.rec.filter((r) => r.student_id === k.id);
+        const present = att.filter((a) => a.status === "present" || a.status === "late").length;
+        return (
+          <section key={k.id} className="rounded-3xl border bg-card p-4 shadow-soft">
+            <h2 className="text-xl font-extrabold">{k.full_name}</h2>
+            <p className="text-sm text-muted-foreground">الحضور: {present} من {att.length} يوماً مسجَّلاً{att[0] ? ` · آخر يوم: ${STATUS_LABELS[att[0].status]}` : ""}</p>
+            <div className="mt-3 divide-y">
+              {rec.slice(0, 8).map((r) => (
+                <div key={r.id} className="py-2.5">
+                  <div className="flex justify-between">
+                    <span className="font-medium">{KIND_LABELS[r.kind]} · {(r as unknown as { surah: { name: string } }).surah?.name} {r.from_ayah}–{r.to_ayah}</span>
+                    <span className="font-bold text-primary">{GRADE_LABELS[r.grade]}</span>
+                  </div>
+                  <div className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString("ar-DZ")}{r.note ? ` · ${r.note}` : ""}</div>
+                </div>
+              ))}
+              {rec.length === 0 && <p className="py-2 text-muted-foreground">لا تسميع بعد.</p>}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
