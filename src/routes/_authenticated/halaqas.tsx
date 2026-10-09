@@ -1,0 +1,77 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { AppShell } from "@/components/AppShell";
+import { isManager, type Membership } from "@/lib/school";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+export const Route = createFileRoute("/_authenticated/halaqas")({
+  head: () => ({ meta: [{ title: "الحلقات — تاج الوقار" }, { name: "description", content: "حلقات المدرسة ومحفّظوها." }, { property: "og:title", content: "الحلقات — تاج الوقار" }, { property: "og:description", content: "حلقات المدرسة ومحفّظوها." }] }),
+  component: () => <AppShell title="الحلقات">{(m) => <Halaqas m={m} />}</AppShell>,
+});
+
+function Halaqas({ m }: { m: Membership }) {
+  const qc = useQueryClient();
+  const sid = m.school_id;
+  const [name, setName] = useState("");
+  const { data } = useQuery({
+    queryKey: ["halaqas", sid],
+    queryFn: async () => {
+      const [h, t, s] = await Promise.all([
+        supabase.from("halaqas").select("*").eq("school_id", sid).order("created_at"),
+        supabase.from("school_members").select("user_id, full_name, role").eq("school_id", sid).in("role", ["teacher", "admin", "supervisor"]),
+        supabase.from("students").select("id, halaqa_id").eq("school_id", sid),
+      ]);
+      return { halaqas: h.data ?? [], teachers: t.data ?? [], students: s.data ?? [] };
+    },
+  });
+  const manager = isManager(m.role);
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault();
+    const { error } = await supabase.from("halaqas").insert({ school_id: sid, name });
+    if (error) return toast.error("تعذّرت الإضافة");
+    setName(""); qc.invalidateQueries({ queryKey: ["halaqas", sid] });
+  }
+  async function setTeacher(id: string, teacher_id: string) {
+    await supabase.from("halaqas").update({ teacher_id: teacher_id || null }).eq("id", id);
+    qc.invalidateQueries({ queryKey: ["halaqas", sid] });
+  }
+
+  return (
+    <div className="space-y-4">
+      {manager && (
+        <form onSubmit={add} className="flex gap-2">
+          <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="اسم حلقة جديدة" className="h-12 text-base" />
+          <Button className="h-12 px-6 font-bold">إضافة</Button>
+        </form>
+      )}
+      {data?.halaqas.map((h) => {
+        const count = data.students.filter((s) => s.halaqa_id === h.id).length;
+        return (
+          <div key={h.id} className="rounded-2xl border bg-card p-4 shadow-soft">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-bold">{h.name}</h3>
+                <p className="text-sm text-muted-foreground">{count} طالب</p>
+              </div>
+              <Button asChild><Link to="/attendance/$halaqaId" params={{ halaqaId: h.id }}>الحضور والتسميع</Link></Button>
+            </div>
+            {manager && (
+              <label className="mt-3 flex items-center gap-2 text-sm">
+                المحفّظ:
+                <select value={h.teacher_id ?? ""} onChange={(e) => setTeacher(h.id, e.target.value)} className="flex-1 rounded-md border bg-background p-2">
+                  <option value="">— بلا محفّظ —</option>
+                  {data.teachers.map((t) => <option key={t.user_id} value={t.user_id}>{t.full_name || "بدون اسم"}</option>)}
+                </select>
+              </label>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

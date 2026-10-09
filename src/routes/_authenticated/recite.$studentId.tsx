@@ -1,0 +1,103 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Minus, Plus } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { AppShell } from "@/components/AppShell";
+import { GRADES, GRADE_LABELS, KIND_LABELS, gradeFromMistakes, type Grade } from "@/lib/grading";
+import { useSurahs, type Membership } from "@/lib/school";
+import { Button } from "@/components/ui/button";
+
+type Kind = keyof typeof KIND_LABELS;
+
+export const Route = createFileRoute("/_authenticated/recite/$studentId")({
+  head: () => ({ meta: [{ title: "تسميع الطالب — تاج الوقار" }, { name: "description", content: "سجّل السبق والسبقي والمنزل للطالب." }, { property: "og:title", content: "تسميع الطالب — تاج الوقار" }, { property: "og:description", content: "سجّل السبق والسبقي والمنزل للطالب." }] }),
+  component: () => <AppShell title="التسميع">{(m) => <Recite m={m} />}</AppShell>,
+});
+
+function Recite({ m }: { m: Membership }) {
+  const { studentId } = Route.useParams();
+  const qc = useQueryClient();
+  const { data: surahs } = useSurahs();
+  const { data } = useQuery({
+    queryKey: ["recite", studentId],
+    queryFn: async () => {
+      const [s, r] = await Promise.all([
+        supabase.from("students").select("full_name").eq("id", studentId).single(),
+        supabase.from("recitations").select("*, surah:surahs(name)").eq("student_id", studentId).order("created_at", { ascending: false }).limit(15),
+      ]);
+      return { name: s.data?.full_name ?? "", history: r.data ?? [] };
+    },
+  });
+  const last = data?.history[0];
+  const [kind, setKind] = useState<Kind>("sabq");
+  const [surahId, setSurahId] = useState<number | null>(null);
+  const [from, setFrom] = useState(1);
+  const [to, setTo] = useState(5);
+  const [mistakes, setMistakes] = useState(0);
+  const [grade, setGrade] = useState<Grade | null>(null);
+  const [note, setNote] = useState("");
+  const sid = surahId ?? last?.surah_id ?? 1;
+  const max = surahs?.find((s) => s.id === sid)?.ayah_count ?? 286;
+  const effGrade = grade ?? gradeFromMistakes(mistakes);
+
+  async function save() {
+    if (from < 1 || to < from || to > max) return toast.error(`الآيات بين 1 و ${max}`);
+    const { error } = await supabase.from("recitations").insert({ school_id: m.school_id, student_id: studentId, kind, surah_id: sid, from_ayah: from, to_ayah: to, mistakes, grade: effGrade, note });
+    if (error) return toast.error("تعذّر الحفظ");
+    toast.success("سُجّل التسميع");
+    setMistakes(0); setGrade(null); setNote("");
+    qc.invalidateQueries({ queryKey: ["recite", studentId] });
+    qc.invalidateQueries({ queryKey: ["dashboard", m.school_id] });
+  }
+
+  return (
+    <div className="space-y-5">
+      <h2 className="text-2xl font-extrabold">{data?.name}</h2>
+      <div className="grid grid-cols-3 gap-2">
+        {(Object.keys(KIND_LABELS) as Kind[]).map((k) => (
+          <button key={k} onClick={() => setKind(k)} className={`rounded-xl border p-3 text-sm font-bold ${kind === k ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>{KIND_LABELS[k]}</button>
+        ))}
+      </div>
+      <div className="space-y-3 rounded-2xl border bg-card p-4">
+        <label className="block text-sm font-medium">السورة
+          <select value={sid} onChange={(e) => { setSurahId(Number(e.target.value)); setFrom(1); }} className="mt-1 w-full rounded-md border bg-background p-3 text-lg">
+            {surahs?.map((s) => <option key={s.id} value={s.id}>{s.id}. {s.name} ({s.ayah_count})</option>)}
+          </select>
+        </label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="text-sm font-medium">من الآية<input type="number" min={1} max={max} value={from} onChange={(e) => setFrom(Number(e.target.value))} className="mt-1 w-full rounded-md border bg-background p-3 text-lg" /></label>
+          <label className="text-sm font-medium">إلى الآية<input type="number" min={1} max={max} value={to} onChange={(e) => setTo(Number(e.target.value))} className="mt-1 w-full rounded-md border bg-background p-3 text-lg" /></label>
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="font-medium">عدد الأخطاء</span>
+          <div className="flex items-center gap-3">
+            <button aria-label="إنقاص" onClick={() => setMistakes(Math.max(0, mistakes - 1))} className="rounded-full border p-3"><Minus className="h-5 w-5" /></button>
+            <span className="w-8 text-center text-2xl font-extrabold">{mistakes}</span>
+            <button aria-label="زيادة" onClick={() => setMistakes(mistakes + 1)} className="rounded-full border p-3"><Plus className="h-5 w-5" /></button>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {GRADES.map((g) => (
+            <button key={g} onClick={() => setGrade(g)} className={`rounded-full border px-4 py-2 text-sm font-bold ${effGrade === g ? "border-accent bg-accent text-accent-foreground" : ""}`}>{GRADE_LABELS[g]}</button>
+          ))}
+        </div>
+        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="ملاحظة للولي (اختياري)" className="w-full rounded-md border bg-background p-3" />
+      </div>
+      <Button onClick={save} className="h-14 w-full text-lg font-bold">حفظ التسميع</Button>
+      <section>
+        <h3 className="mb-2 font-bold">السجل</h3>
+        <div className="divide-y rounded-2xl border bg-card">
+          {data?.history.map((r) => (
+            <div key={r.id} className="flex justify-between p-3 text-sm">
+              <span>{KIND_LABELS[r.kind]} · {(r as unknown as { surah: { name: string } }).surah?.name} {r.from_ayah}–{r.to_ayah} · {r.mistakes} أخطاء</span>
+              <span className="font-bold text-primary">{GRADE_LABELS[r.grade]}</span>
+            </div>
+          ))}
+          {data?.history.length === 0 && <p className="p-3 text-muted-foreground">لا يوجد سجل بعد.</p>}
+        </div>
+      </section>
+    </div>
+  );
+}
