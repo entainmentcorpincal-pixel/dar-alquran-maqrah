@@ -1,0 +1,80 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable/index";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export const Route = createFileRoute("/auth")({
+  head: () => ({
+    meta: [
+      { title: "الدخول — مدرسة تاج الوقار" },
+      { name: "description", content: "سجّل الدخول أو أنشئ حساباً لإدارة مدرستك القرآنية." },
+      { property: "og:title", content: "الدخول — مدرسة تاج الوقار" },
+      { property: "og:description", content: "سجّل الدخول أو أنشئ حساباً لإدارة مدرستك القرآنية." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: AuthPage,
+});
+
+function AuthPage() {
+  const nav = useNavigate();
+  const [mode, setMode] = useState<"in" | "up">("in");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      if (mode === "up") {
+        const { data, error } = await supabase.auth.signUp({
+          email, password,
+          options: { data: { full_name: name }, emailRedirectTo: `${window.location.origin}/dashboard` },
+        });
+        if (error) throw error;
+        if (!data.session) { toast.success("أرسلنا رابط تأكيد إلى بريدك، افتحه ثم سجّل الدخول."); setMode("in"); return; }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+      }
+      nav({ to: "/dashboard" });
+    } catch (err) {
+      toast.error(err instanceof Error && err.message.includes("Invalid") ? "البريد أو كلمة المرور غير صحيحة" : "تعذّر الإكمال، حاول مجدداً");
+    } finally { setBusy(false); }
+  }
+
+  async function google() {
+    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    if (r.error) { toast.error("تعذّر الدخول بحساب Google"); return; }
+    if (r.redirected) return;
+    nav({ to: "/dashboard" });
+  }
+
+  return (
+    <div className="bg-hero pattern-star flex min-h-screen items-center justify-center px-4">
+      <div className="w-full max-w-sm rounded-3xl bg-card p-6 shadow-soft">
+        <h1 className="text-center text-2xl font-extrabold text-primary">مدرسة تاج الوقار</h1>
+        <p className="mt-1 text-center text-muted-foreground">{mode === "in" ? "مرحباً بعودتك" : "أنشئ حسابك"}</p>
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          {mode === "up" && (
+            <div className="space-y-1.5"><Label>الاسم الكامل</Label><Input required value={name} onChange={(e) => setName(e.target.value)} className="h-12 text-base" /></div>
+          )}
+          <div className="space-y-1.5"><Label>البريد الإلكتروني</Label><Input dir="ltr" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 text-base" /></div>
+          <div className="space-y-1.5"><Label>كلمة المرور</Label><Input dir="ltr" type="password" minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 text-base" /></div>
+          <Button disabled={busy} className="h-12 w-full text-base font-bold">{mode === "in" ? "دخول" : "إنشاء الحساب"}</Button>
+        </form>
+        <Button variant="outline" onClick={google} className="mt-3 h-12 w-full text-base">المتابعة بحساب Google</Button>
+        <button onClick={() => setMode(mode === "in" ? "up" : "in")} className="mt-4 w-full text-sm text-primary underline-offset-4 hover:underline">
+          {mode === "in" ? "ليس لديك حساب؟ أنشئ واحداً" : "لديك حساب؟ سجّل الدخول"}
+        </button>
+      </div>
+    </div>
+  );
+}
