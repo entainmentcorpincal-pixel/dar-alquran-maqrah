@@ -44,7 +44,7 @@ function Students({ m }: { m: Membership }) {
   async function importExcel(file: File) {
     const XLSX = await import("xlsx");
     const wb = XLSX.read(await file.arrayBuffer());
-    const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets[wb.SheetNames[0]]);
+    const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets[wb.SheetNames[0] ?? ""]!);
     const byName = new Map((data?.halaqas ?? []).map((h) => [h.name.trim(), h.id]));
     const get = (r: Record<string, unknown>, ...keys: string[]) => { for (const k of keys) if (r[k] != null) return String(r[k]).trim(); return ""; };
     const payload = rows.map((r) => ({
