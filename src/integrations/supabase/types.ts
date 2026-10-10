@@ -69,6 +69,54 @@ export type Database = {
           },
         ]
       }
+      certificates: {
+        Row: {
+          code: string
+          description: string
+          id: string
+          issued_at: string
+          issued_by: string
+          school_id: string
+          student_id: string
+          title: string
+        }
+        Insert: {
+          code?: string
+          description?: string
+          id?: string
+          issued_at?: string
+          issued_by?: string
+          school_id: string
+          student_id: string
+          title: string
+        }
+        Update: {
+          code?: string
+          description?: string
+          id?: string
+          issued_at?: string
+          issued_by?: string
+          school_id?: string
+          student_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "certificates_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "certificates_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       halaqas: {
         Row: {
           created_at: string
@@ -97,6 +145,102 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "halaqas_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invoices: {
+        Row: {
+          amount: number
+          created_at: string
+          due_date: string
+          id: string
+          school_id: string
+          student_id: string
+          title: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          due_date?: string
+          id?: string
+          school_id: string
+          student_id: string
+          title: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          due_date?: string
+          id?: string
+          school_id?: string
+          student_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          invoice_id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          receipt_no: number
+          received_by: string
+          reference: string
+          school_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          invoice_id: string
+          method?: Database["public"]["Enums"]["payment_method"]
+          receipt_no?: number
+          received_by?: string
+          reference?: string
+          school_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          invoice_id?: string
+          method?: Database["public"]["Enums"]["payment_method"]
+          receipt_no?: number
+          received_by?: string
+          reference?: string
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_school_id_fkey"
             columns: ["school_id"]
             isOneToOne: false
             referencedRelation: "schools"
@@ -385,10 +529,21 @@ export type Database = {
       is_manager: { Args: { _school: string }; Returns: boolean }
       is_member: { Args: { _school: string }; Returns: boolean }
       is_staff: { Args: { _school: string }; Returns: boolean }
+      verify_certificate: {
+        Args: { _code: string }
+        Returns: {
+          description: string
+          issued_at: string
+          school_name: string
+          student_name: string
+          title: string
+        }[]
+      }
     }
     Enums: {
       attendance_status: "present" | "absent" | "late" | "excused"
       member_role: "admin" | "supervisor" | "teacher" | "parent"
+      payment_method: "cash" | "transfer"
       recitation_grade:
         | "excellent"
         | "very_good"
@@ -525,6 +680,7 @@ export const Constants = {
     Enums: {
       attendance_status: ["present", "absent", "late", "excused"],
       member_role: ["admin", "supervisor", "teacher", "parent"],
+      payment_method: ["cash", "transfer"],
       recitation_grade: [
         "excellent",
         "very_good",
