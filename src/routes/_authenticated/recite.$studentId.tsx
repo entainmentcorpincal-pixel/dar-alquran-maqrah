@@ -43,9 +43,9 @@ function Recite({ m }: { m: Membership }) {
   const effGrade = grade ?? gradeFromMistakes(mistakes);
 
   async function save() {
-    if (from < 1 || to < from || to > max) return toast.error(`الآيات بين 1 و ${max}`);
+    if (from < 1 || to < from || to > max) { toast.error(`الآيات بين 1 و ${max}`); return; }
     const { error } = await supabase.from("recitations").insert({ school_id: m.school_id, student_id: studentId, kind, surah_id: sid, from_ayah: from, to_ayah: to, mistakes, grade: effGrade, note });
-    if (error) return toast.error("تعذّر الحفظ");
+    if (error) { toast.error("تعذّر الحفظ"); return; }
     toast.success("سُجّل التسميع");
     setMistakes(0); setGrade(null); setNote("");
     qc.invalidateQueries({ queryKey: ["recite", studentId] });
