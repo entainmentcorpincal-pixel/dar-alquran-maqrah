@@ -33,7 +33,7 @@ function Halaqas({ m }: { m: Membership }) {
   async function add(e: React.FormEvent) {
     e.preventDefault();
     const { error } = await supabase.from("halaqas").insert({ school_id: sid, name });
-    if (error) return toast.error("تعذّرت الإضافة");
+    if (error) { toast.error("تعذّرت الإضافة"); return; }
     setName(""); qc.invalidateQueries({ queryKey: ["halaqas", sid] });
   }
   async function setTeacher(id: string, teacher_id: string) {

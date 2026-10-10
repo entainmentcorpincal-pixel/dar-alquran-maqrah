@@ -52,7 +52,7 @@ function Attendance({ m }: { m: Membership }) {
     const rows = Object.entries(marks).map(([student_id, status]) => ({ student_id, status, date: today, halaqa_id: halaqaId, school_id: m.school_id }));
     const { error } = await supabase.from("attendance").upsert(rows, { onConflict: "student_id,date" });
     setSaving(false);
-    if (error) return toast.error("تعذّر الحفظ، تحقق من الاتصال");
+    if (error) { toast.error("تعذّر الحفظ، تحقق من الاتصال"); return; }
     toast.success("حُفظ الحضور");
     qc.invalidateQueries({ queryKey: ["dashboard", m.school_id] });
   }

@@ -37,7 +37,7 @@ function Students({ m }: { m: Membership }) {
   async function add(e: React.FormEvent) {
     e.preventDefault();
     const { error } = await supabase.from("students").insert({ ...f, school_id: sid, halaqa_id: f.halaqa_id || null, guardian_email: f.guardian_email.trim().toLowerCase() || null });
-    if (error) return toast.error("تعذّرت الإضافة");
+    if (error) { toast.error("تعذّرت الإضافة"); return; }
     toast.success("أُضيف الطالب"); setF(empty); setOpen(false); refresh();
   }
 
@@ -56,9 +56,9 @@ function Students({ m }: { m: Membership }) {
       gender: get(r, "الجنس", "gender") === "أنثى" ? "female" : "male",
       halaqa_id: byName.get(get(r, "الحلقة", "halaqa")) ?? null,
     })).filter((r) => r.full_name);
-    if (!payload.length) return toast.error("لم نجد عمود «الاسم» في الملف");
+    if (!payload.length) { toast.error("لم نجد عمود «الاسم» في الملف"); return; }
     const { error } = await supabase.from("students").insert(payload);
-    if (error) return toast.error("تعذّر الاستيراد");
+    if (error) { toast.error("تعذّر الاستيراد"); return; }
     toast.success(`استُورد ${payload.length} طالباً`); refresh();
   }
 
@@ -77,7 +77,7 @@ function Students({ m }: { m: Membership }) {
               <form onSubmit={add} className="space-y-3">
                 <Input required placeholder="اسم الطالب الكامل" value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} />
                 <div className="grid grid-cols-2 gap-2">
-                  {[["male", "ذكر"], ["female", "أنثى"]].map(([v, l]) => (
+                  {([["male", "ذكر"], ["female", "أنثى"]] as const).map(([v, l]) => (
                     <button type="button" key={v} onClick={() => setF({ ...f, gender: v })} className={`rounded-lg border p-2 ${f.gender === v ? "border-primary bg-secondary text-primary" : ""}`}>{l}</button>
                   ))}
                 </div>

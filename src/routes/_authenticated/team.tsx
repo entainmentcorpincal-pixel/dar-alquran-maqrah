@@ -31,7 +31,7 @@ function Team({ m }: { m: Membership }) {
   async function invite(e: React.FormEvent) {
     e.preventDefault();
     const { error } = await supabase.from("school_invites").insert({ school_id: sid, ...f, email: f.email.toLowerCase().trim() });
-    if (error) return toast.error("تعذّرت الدعوة (ربما البريد مدعو مسبقاً)");
+    if (error) { toast.error("تعذّرت الدعوة (ربما البريد مدعو مسبقاً)"); return; }
     toast.success("تمت الدعوة: يدخل بهذا البريد فينضم تلقائياً");
     setF({ ...f, full_name: "", email: "" });
     qc.invalidateQueries({ queryKey: ["team", sid] });
