@@ -1,0 +1,86 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { AppShell } from "@/components/AppShell";
+import { isManager, type Membership } from "@/lib/school";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+export const Route = createFileRoute("/_authenticated/admissions")({
+  head: () => ({ meta: [{ title: "القبول والتسجيل — تاج الوقار" }, { name: "description", content: "طلبات التسجيل وقائمة الانتظار." }, { property: "og:title", content: "القبول والتسجيل — تاج الوقار" }, { property: "og:description", content: "طلبات التسجيل وقائمة الانتظار." }] }),
+  component: () => <AppShell title="القبول">{(m) => isManager(m.role) ? <Admissions m={m} /> : <p className="text-muted-foreground">للإدارة فقط.</p>}</AppShell>,
+});
+
+const LABEL = { pending: "جديد", waitlist: "انتظار", accepted: "مقبول", rejected: "مرفوض" } as const;
+type St = keyof typeof LABEL;
+
+function Admissions({ m }: { m: Membership }) {
+  const sid = m.school_id;
+  const qc = useQueryClient();
+  const [tab, setTab] = useState<St>("pending");
+  const [halaqa, setHalaqa] = useState<Record<string, string>>({});
+  const [level, setLevel] = useState<Record<string, string>>({});
+  const { data } = useQuery({
+    queryKey: ["apps", sid],
+    queryFn: async () => {
+      const [a, h] = await Promise.all([
+        supabase.from("applications").select("*").eq("school_id", sid).order("created_at"),
+        supabase.from("halaqas").select("id, name").eq("school_id", sid),
+      ]);
+      return { apps: a.data ?? [], halaqas: h.data ?? [] };
+    },
+  });
+  const refresh = () => qc.invalidateQueries({ queryKey: ["apps", sid] });
+  const link = typeof window !== "undefined" ? `${window.location.origin}/apply/${sid}` : "";
+
+  async function setStatus(id: string, status: St) {
+    await supabase.from("applications").update({ status, placement_level: level[id] ?? undefined }).eq("id", id);
+    refresh();
+  }
+  async function accept(a: NonNullable<typeof data>["apps"][number]) {
+    const { error } = await supabase.from("students").insert({ school_id: sid, full_name: a.student_name, birth_date: a.birth_date, gender: a.gender, guardian_name: a.guardian_name, guardian_phone: a.guardian_phone, guardian_email: a.guardian_email, halaqa_id: halaqa[a.id] || null, notes: [a.prior_memorization && `المحفوظ: ${a.prior_memorization}`, level[a.id] && `المستوى: ${level[a.id]}`].filter(Boolean).join(" · ") });
+    if (error) { toast.error("تعذّر القبول"); return; }
+    await setStatus(a.id, "accepted");
+    toast.success("قُبل الطالب وأُضيف إلى السجل");
+  }
+
+  const list = (data?.apps ?? []).filter((a) => a.status === tab);
+  return (
+    <div className="space-y-4">
+      <div className="rounded-2xl border bg-card p-3 text-sm">
+        رابط التسجيل للأولياء:
+        <div className="mt-1 flex gap-2"><Input readOnly dir="ltr" value={link} className="text-xs" /><Button variant="secondary" onClick={() => { navigator.clipboard.writeText(link); toast.success("نُسخ الرابط"); }}>نسخ</Button></div>
+      </div>
+      <div className="flex gap-2 overflow-x-auto">
+        {(Object.keys(LABEL) as St[]).map((s) => (
+          <button key={s} onClick={() => setTab(s)} className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm ${tab === s ? "border-primary bg-secondary text-primary" : ""}`}>{LABEL[s]} ({(data?.apps ?? []).filter((a) => a.status === s).length})</button>
+        ))}
+      </div>
+      {tab === "waitlist" && <p className="text-xs text-muted-foreground">مرتّبة حسب أسبقية التقديم.</p>}
+      {list.map((a, i) => (
+        <div key={a.id} className="space-y-2 rounded-2xl border bg-card p-4">
+          <div className="flex justify-between"><h3 className="font-bold">{tab === "waitlist" ? `${i + 1}. ` : ""}{a.student_name}</h3><span className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleDateString("ar-DZ")}</span></div>
+          <p className="text-sm text-muted-foreground">الولي: {a.guardian_name} · <span dir="ltr">{a.guardian_phone}</span>{a.prior_memorization ? ` · المحفوظ: ${a.prior_memorization}` : ""}</p>
+          {a.notes && <p className="text-sm">{a.notes}</p>}
+          {(tab === "pending" || tab === "waitlist") && (
+            <>
+              <Input placeholder="نتيجة اختبار تحديد المستوى (مثال: يحفظ حزبين، تلاوة جيدة)" value={level[a.id] ?? a.placement_level} onChange={(e) => setLevel({ ...level, [a.id]: e.target.value })} />
+              <select value={halaqa[a.id] ?? ""} onChange={(e) => setHalaqa({ ...halaqa, [a.id]: e.target.value })} className="w-full rounded-md border bg-background p-2">
+                <option value="">— الحلقة عند القبول —</option>
+                {data?.halaqas.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
+              </select>
+              <div className="grid grid-cols-3 gap-2">
+                <Button onClick={() => accept(a)}>قبول</Button>
+                {tab === "pending" && <Button variant="secondary" onClick={() => setStatus(a.id, "waitlist")}>انتظار</Button>}
+                <Button variant="outline" onClick={() => setStatus(a.id, "rejected")}>اعتذار</Button>
+              </div>
+            </>
+          )}
+        </div>
+      ))}
+      {list.length === 0 && <p className="text-muted-foreground">لا توجد طلبات.</p>}
+    </div>
+  );
+}

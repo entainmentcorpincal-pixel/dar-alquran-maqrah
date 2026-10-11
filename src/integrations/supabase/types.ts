@@ -14,6 +14,62 @@ export type Database = {
   }
   public: {
     Tables: {
+      applications: {
+        Row: {
+          birth_date: string | null
+          created_at: string
+          gender: string
+          guardian_email: string | null
+          guardian_name: string
+          guardian_phone: string
+          id: string
+          notes: string
+          placement_level: string
+          prior_memorization: string
+          school_id: string
+          status: Database["public"]["Enums"]["application_status"]
+          student_name: string
+        }
+        Insert: {
+          birth_date?: string | null
+          created_at?: string
+          gender?: string
+          guardian_email?: string | null
+          guardian_name?: string
+          guardian_phone?: string
+          id?: string
+          notes?: string
+          placement_level?: string
+          prior_memorization?: string
+          school_id: string
+          status?: Database["public"]["Enums"]["application_status"]
+          student_name: string
+        }
+        Update: {
+          birth_date?: string | null
+          created_at?: string
+          gender?: string
+          guardian_email?: string | null
+          guardian_name?: string
+          guardian_phone?: string
+          id?: string
+          notes?: string
+          placement_level?: string
+          prior_memorization?: string
+          school_id?: string
+          status?: Database["public"]["Enums"]["application_status"]
+          student_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "applications_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       attendance: {
         Row: {
           created_at: string
@@ -117,6 +173,63 @@ export type Database = {
           },
         ]
       }
+      exams: {
+        Row: {
+          created_at: string
+          exam_date: string
+          examiner: string
+          id: string
+          notes: string
+          result: Database["public"]["Enums"]["exam_result"]
+          school_id: string
+          scope: string
+          score: number
+          student_id: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          exam_date?: string
+          examiner?: string
+          id?: string
+          notes?: string
+          result: Database["public"]["Enums"]["exam_result"]
+          school_id: string
+          scope?: string
+          score: number
+          student_id: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          exam_date?: string
+          examiner?: string
+          id?: string
+          notes?: string
+          result?: Database["public"]["Enums"]["exam_result"]
+          school_id?: string
+          scope?: string
+          score?: number
+          student_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exams_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exams_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       halaqas: {
         Row: {
           created_at: string
@@ -148,6 +261,57 @@ export type Database = {
             columns: ["school_id"]
             isOneToOne: false
             referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ijazahs: {
+        Row: {
+          created_at: string
+          granted_at: string
+          id: string
+          riwaya: string
+          sanad: string
+          school_id: string
+          scope: string
+          sheikh_name: string
+          student_id: string
+        }
+        Insert: {
+          created_at?: string
+          granted_at?: string
+          id?: string
+          riwaya: string
+          sanad?: string
+          school_id: string
+          scope?: string
+          sheikh_name: string
+          student_id: string
+        }
+        Update: {
+          created_at?: string
+          granted_at?: string
+          id?: string
+          riwaya?: string
+          sanad?: string
+          school_id?: string
+          scope?: string
+          sheikh_name?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ijazahs_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ijazahs_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
             referencedColumns: ["id"]
           },
         ]
@@ -408,24 +572,36 @@ export type Database = {
       }
       schools: {
         Row: {
+          admissions_open: boolean
+          city: string
+          country: string
           created_at: string
           created_by: string
           id: string
           name: string
+          ramadan_mode: boolean
           riwaya: string
         }
         Insert: {
+          admissions_open?: boolean
+          city?: string
+          country?: string
           created_at?: string
           created_by: string
           id?: string
           name: string
+          ramadan_mode?: boolean
           riwaya?: string
         }
         Update: {
+          admissions_open?: boolean
+          city?: string
+          country?: string
           created_at?: string
           created_by?: string
           id?: string
           name?: string
+          ramadan_mode?: boolean
           riwaya?: string
         }
         Relationships: []
@@ -529,6 +705,27 @@ export type Database = {
       is_manager: { Args: { _school: string }; Returns: boolean }
       is_member: { Args: { _school: string }; Returns: boolean }
       is_staff: { Args: { _school: string }; Returns: boolean }
+      public_school_info: {
+        Args: { _id: string }
+        Returns: {
+          admissions_open: boolean
+          name: string
+        }[]
+      }
+      submit_application: {
+        Args: {
+          _birth_date: string
+          _gender: string
+          _guardian_email: string
+          _guardian_name: string
+          _guardian_phone: string
+          _notes: string
+          _prior: string
+          _school: string
+          _student_name: string
+        }
+        Returns: boolean
+      }
       verify_certificate: {
         Args: { _code: string }
         Returns: {
@@ -541,7 +738,9 @@ export type Database = {
       }
     }
     Enums: {
+      application_status: "pending" | "accepted" | "waitlist" | "rejected"
       attendance_status: "present" | "absent" | "late" | "excused"
+      exam_result: "pass" | "fail"
       member_role: "admin" | "supervisor" | "teacher" | "parent"
       payment_method: "cash" | "transfer"
       recitation_grade:
@@ -678,7 +877,9 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      application_status: ["pending", "accepted", "waitlist", "rejected"],
       attendance_status: ["present", "absent", "late", "excused"],
+      exam_result: ["pass", "fail"],
       member_role: ["admin", "supervisor", "teacher", "parent"],
       payment_method: ["cash", "transfer"],
       recitation_grade: [
