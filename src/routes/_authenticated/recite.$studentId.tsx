@@ -8,6 +8,7 @@ import { AppShell } from "@/components/AppShell";
 import { GRADES, GRADE_LABELS, KIND_LABELS, gradeFromMistakes, type Grade } from "@/lib/grading";
 import { useSurahs, type Membership } from "@/lib/school";
 import { Button } from "@/components/ui/button";
+import { MushafMap } from "@/components/MushafMap";
 
 type Kind = keyof typeof KIND_LABELS;
 
@@ -49,6 +50,7 @@ function Recite({ m }: { m: Membership }) {
     toast.success("سُجّل التسميع");
     setMistakes(0); setGrade(null); setNote("");
     qc.invalidateQueries({ queryKey: ["recite", studentId] });
+    qc.invalidateQueries({ queryKey: ["mushaf", studentId] });
     qc.invalidateQueries({ queryKey: ["dashboard", m.school_id] });
   }
 
@@ -86,6 +88,7 @@ function Recite({ m }: { m: Membership }) {
         <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="ملاحظة للولي (اختياري)" className="w-full rounded-md border bg-background p-3" />
       </div>
       <Button onClick={save} className="h-14 w-full text-lg font-bold">حفظ التسميع</Button>
+      <MushafMap studentId={studentId} />
       <section>
         <h3 className="mb-2 font-bold">السجل</h3>
         <div className="divide-y rounded-2xl border bg-card">

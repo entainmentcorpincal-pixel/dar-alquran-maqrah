@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
+import { MushafMap } from "@/components/MushafMap";
+import { formatDZD } from "@/lib/progress";
 import { GRADE_LABELS, KIND_LABELS, STATUS_LABELS } from "@/lib/grading";
 
 export const Route = createFileRoute("/_authenticated/parent")({
@@ -19,12 +21,14 @@ function Parent() {
       const { data: u } = await supabase.auth.getUser();
       const { data: kids } = await supabase.from("students").select("id, full_name").eq("guardian_user_id", u.user?.id ?? "");
       const ids = (kids ?? []).map((k) => k.id);
-      if (!ids.length) return { kids: [], rec: [], att: [] };
-      const [rec, att] = await Promise.all([
+      if (!ids.length) return { kids: [], rec: [], att: [], inv: [], pay: [] };
+      const [rec, att, inv, pay] = await Promise.all([
         supabase.from("recitations").select("*, surah:surahs(name)").in("student_id", ids).order("created_at", { ascending: false }).limit(30),
         supabase.from("attendance").select("student_id, date, status").in("student_id", ids).order("date", { ascending: false }).limit(60),
+        supabase.from("invoices").select("id, student_id, amount").in("student_id", ids),
+        supabase.from("payments").select("invoice_id, amount"),
       ]);
-      return { kids: kids ?? [], rec: rec.data ?? [], att: att.data ?? [] };
+      return { kids: kids ?? [], rec: rec.data ?? [], att: att.data ?? [], inv: inv.data ?? [], pay: pay.data ?? [] };
     },
   });
   useEffect(() => {
@@ -43,6 +47,12 @@ function Parent() {
           <section key={k.id} className="rounded-3xl border bg-card p-4 shadow-soft">
             <h2 className="text-xl font-extrabold">{k.full_name}</h2>
             <p className="text-sm text-muted-foreground">الحضور: {present} من {att.length} يوماً مسجَّلاً{att[0] ? ` · آخر يوم: ${STATUS_LABELS[att[0].status]}` : ""}</p>
+            {(() => {
+              const inv = data.inv.filter((i) => i.student_id === k.id);
+              const due = inv.reduce((a, i) => a + Number(i.amount), 0) - data.pay.filter((p) => inv.some((i) => i.id === p.invoice_id)).reduce((a, p) => a + Number(p.amount), 0);
+              return inv.length ? <p className="text-sm text-muted-foreground">الرسوم المتبقية: <span className="font-bold text-foreground">{formatDZD(due)}</span></p> : null;
+            })()}
+            <div className="mt-3"><MushafMap studentId={k.id} /></div>
             <div className="mt-3 divide-y">
               {rec.slice(0, 8).map((r) => (
                 <div key={r.id} className="py-2.5">

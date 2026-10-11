@@ -1,10 +1,10 @@
 # Roadmap
 
 ## Batch 2 (in progress)
-- [ ] Fees: invoices per student, cash/transfer payments, printable receipts (no late fees)
-- [ ] Certificates: printable certificate with QR + public verification page
-- [ ] Mushaf progress map per student (staff + parent)
-- [ ] Monthly report (attendance + recitations) with CSV export
+- [x] Fees: invoices per student, cash/transfer payments, printable receipts (no late fees)
+- [x] Certificates: printable certificate with QR + public verification page
+- [x] Mushaf progress map per student (staff + parent)
+- [x] Monthly report (attendance + recitations) with CSV export
 
 ## Later
 - Interactive mushaf (needs verified Quran text source)

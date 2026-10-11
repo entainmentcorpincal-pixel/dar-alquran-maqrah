@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { GRADE_LABELS, KIND_LABELS, todayISO } from "@/lib/grading";
-import type { Membership } from "@/lib/school";
+import { isManager, type Membership } from "@/lib/school";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "لوحة المدرسة — تاج الوقار" }, { name: "description", content: "ملخص اليوم: الطلاب والحضور والتسميع." }, { property: "og:title", content: "لوحة المدرسة — تاج الوقار" }, { property: "og:description", content: "ملخص اليوم: الطلاب والحضور والتسميع." }] }),
@@ -41,6 +41,13 @@ function Dashboard({ m }: { m: Membership }) {
           </div>
         ))}
       </div>
+      {isManager(m.role) && (
+        <div className="grid grid-cols-3 gap-2">
+          <Link to="/fees" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">الرسوم</Link>
+          <Link to="/certificates" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">الشهادات</Link>
+          <Link to="/reports" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">التقارير</Link>
+        </div>
+      )}
       <section>
         <h2 className="mb-3 text-lg font-bold">سجّل حضور حلقة</h2>
         <div className="grid gap-2 sm:grid-cols-2">
