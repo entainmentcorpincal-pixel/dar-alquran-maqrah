@@ -15,6 +15,13 @@
       "when": 1791613888496,
       "tag": "0001_fees_certificates",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791698409569,
+      "tag": "0002_admissions_exams_ijazah_settings",
+      "breakpoints": true
     }
   ]
 }
