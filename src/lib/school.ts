@@ -5,7 +5,7 @@ export type Membership = {
   school_id: string;
   role: "admin" | "supervisor" | "teacher" | "parent";
   full_name: string;
-  school: { id: string; name: string; riwaya: string };
+  school: { id: string; name: string; riwaya: string; city: string; country: string; ramadan_mode: boolean };
 };
 
 export function useMembership() {
@@ -17,7 +17,7 @@ export function useMembership() {
       if (!u.user) return null;
       const { data, error } = await supabase
         .from("school_members")
-        .select("school_id, role, full_name, school:schools(id, name, riwaya)")
+        .select("school_id, role, full_name, school:schools(id, name, riwaya, city, country, ramadan_mode)")
         .eq("user_id", u.user.id)
         .order("created_at")
         .limit(1)
