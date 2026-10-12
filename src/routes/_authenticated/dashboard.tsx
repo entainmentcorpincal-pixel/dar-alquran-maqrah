@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { GRADE_LABELS, KIND_LABELS, todayISO } from "@/lib/grading";
 import { isManager, type Membership } from "@/lib/school";
+import { getPrayerTimes } from "@/lib/public.functions";
+import { earlyWarning } from "@/lib/progress";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "لوحة المدرسة — تاج الوقار" }, { name: "description", content: "ملخص اليوم: الطلاب والحضور والتسميع." }, { property: "og:title", content: "لوحة المدرسة — تاج الوقار" }, { property: "og:description", content: "ملخص اليوم: الطلاب والحضور والتسميع." }] }),
@@ -31,8 +33,39 @@ function Dashboard({ m }: { m: Membership }) {
     { l: "الحلقات", v: data?.halaqas.length ?? "—" },
     { l: "حاضرون اليوم", v: data ? `${data.present}/${data.recorded}` : "—" },
   ];
+  const { data: prayer } = useQuery({
+    queryKey: ["prayer", m.school.city, m.school.country, todayISO()],
+    staleTime: 6 * 3600_000,
+    queryFn: () => getPrayerTimes({ data: { city: m.school.city, country: m.school.country } }),
+  });
+  const { data: warnings } = useQuery({
+    queryKey: ["warnings", sid],
+    queryFn: async () => {
+      const since = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
+      const [st, ab, rc] = await Promise.all([
+        supabase.from("students").select("id, full_name").eq("school_id", sid),
+        supabase.from("attendance").select("student_id").eq("school_id", sid).eq("status", "absent").gte("date", since),
+        supabase.from("recitations").select("student_id, created_at").eq("school_id", sid).gte("created_at", new Date(Date.now() - 60 * 864e5).toISOString()).order("created_at", { ascending: false }),
+      ]);
+      return (st.data ?? []).map((s) => {
+        const abs = (ab.data ?? []).filter((a) => a.student_id === s.id).length;
+        const last = (rc.data ?? []).find((r) => r.student_id === s.id);
+        const days = last ? Math.floor((Date.now() - new Date(last.created_at).getTime()) / 864e5) : null;
+        return { id: s.id, name: s.full_name, msg: earlyWarning(abs, days) };
+      }).filter((x) => x.msg).slice(0, 8);
+    },
+  });
+  const ramadan = m.school.ramadan_mode || prayer?.hijriMonth === 9;
   return (
     <div className="space-y-6">
+      {ramadan && <div className="rounded-2xl border-2 border-accent bg-accent/15 p-3 text-center font-bold">رمضان مبارك — وضع رمضان مفعّل: ركّزوا على المراجعة والختمات</div>}
+      {prayer && (
+        <div className="grid grid-cols-5 gap-1 rounded-2xl border bg-card p-3 text-center text-xs">
+          {([["الفجر", prayer.fajr], ["الظهر", prayer.dhuhr], ["العصر", prayer.asr], ["المغرب", prayer.maghrib], ["العشاء", prayer.isha]] as const).map(([l, t]) => (
+            <div key={l}><div className="text-muted-foreground">{l}</div><div className="mt-0.5 text-base font-bold text-primary" dir="ltr">{t}</div></div>
+          ))}
+        </div>
+      )}
       <div className="grid grid-cols-3 gap-3">
         {stats.map((s) => (
           <div key={s.l} className="rounded-2xl border bg-card p-4 text-center shadow-soft">
@@ -43,6 +76,9 @@ function Dashboard({ m }: { m: Membership }) {
       </div>
       {isManager(m.role) && (
         <div className="grid grid-cols-3 gap-2">
+          <Link to="/admissions" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">القبول</Link>
+          <Link to="/settings" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">الإعدادات</Link>
+          <Link to="/team" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">الفريق</Link>
           <Link to="/fees" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">الرسوم</Link>
           <Link to="/certificates" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">الشهادات</Link>
           <Link to="/reports" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">التقارير</Link>
@@ -59,6 +95,16 @@ function Dashboard({ m }: { m: Membership }) {
           {data && data.halaqas.length === 0 && <p className="text-muted-foreground">لا توجد حلقات بعد. <Link to="/halaqas" className="text-primary underline">أضف حلقة</Link></p>}
         </div>
       </section>
+      {!!warnings?.length && (
+        <section>
+          <h2 className="mb-3 text-lg font-bold">يحتاجون متابعة</h2>
+          <div className="divide-y rounded-2xl border border-warning bg-card">
+            {warnings.map((w) => (
+              <Link key={w.id} to="/recite/$studentId" params={{ studentId: w.id }} className="flex justify-between p-3"><span className="font-bold">{w.name}</span><span className="text-sm text-muted-foreground">{w.msg}</span></Link>
+            ))}
+          </div>
+        </section>
+      )}
       <section>
         <h2 className="mb-3 text-lg font-bold">آخر التسميعات</h2>
         <div className="divide-y rounded-2xl border bg-card">

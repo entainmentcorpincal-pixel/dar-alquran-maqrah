@@ -36,7 +36,7 @@ function Admissions({ m }: { m: Membership }) {
   const link = typeof window !== "undefined" ? `${window.location.origin}/apply/${sid}` : "";
 
   async function setStatus(id: string, status: St) {
-    await supabase.from("applications").update({ status, placement_level: level[id] ?? undefined }).eq("id", id);
+    await supabase.from("applications").update(level[id] !== undefined ? { status, placement_level: level[id] } : { status }).eq("id", id);
     refresh();
   }
   async function accept(a: NonNullable<typeof data>["apps"][number]) {

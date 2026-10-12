@@ -9,6 +9,8 @@ import { GRADES, GRADE_LABELS, KIND_LABELS, gradeFromMistakes, type Grade } from
 import { useSurahs, type Membership } from "@/lib/school";
 import { Button } from "@/components/ui/button";
 import { MushafMap } from "@/components/MushafMap";
+import { ExamsIjazah } from "@/components/ExamsIjazah";
+import { saveOrQueue } from "@/lib/offline";
 
 type Kind = keyof typeof KIND_LABELS;
 
@@ -45,9 +47,9 @@ function Recite({ m }: { m: Membership }) {
 
   async function save() {
     if (from < 1 || to < from || to > max) { toast.error(`الآيات بين 1 و ${max}`); return; }
-    const { error } = await supabase.from("recitations").insert({ school_id: m.school_id, student_id: studentId, kind, surah_id: sid, from_ayah: from, to_ayah: to, mistakes, grade: effGrade, note });
-    if (error) { toast.error("تعذّر الحفظ"); return; }
-    toast.success("سُجّل التسميع");
+    const r = await saveOrQueue({ table: "recitations", rows: [{ id: crypto.randomUUID(), school_id: m.school_id, student_id: studentId, kind, surah_id: sid, from_ayah: from, to_ayah: to, mistakes, grade: effGrade, note }] });
+    if (r === "error") { toast.error("تعذّر الحفظ"); return; }
+    toast.success(r === "queued" ? "لا يوجد اتصال: حُفظ على الجهاز وسيُرسل تلقائياً" : "سُجّل التسميع");
     setMistakes(0); setGrade(null); setNote("");
     qc.invalidateQueries({ queryKey: ["recite", studentId] });
     qc.invalidateQueries({ queryKey: ["mushaf", studentId] });
@@ -89,6 +91,7 @@ function Recite({ m }: { m: Membership }) {
       </div>
       <Button onClick={save} className="h-14 w-full text-lg font-bold">حفظ التسميع</Button>
       <MushafMap studentId={studentId} />
+      <ExamsIjazah m={m} studentId={studentId} />
       <section>
         <h3 className="mb-2 font-bold">السجل</h3>
         <div className="divide-y rounded-2xl border bg-card">

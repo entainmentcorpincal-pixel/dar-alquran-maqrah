@@ -28,3 +28,17 @@ export function surahProgress(ranges: { from: number; to: number }[], ayahCount:
   if (n === 0) return "none";
   return n === ayahCount ? "done" : "partial";
 }
+
+/** Exam pass mark is 60/100. */
+export const PASS_MARK = 60;
+export function examResult(score: number): "pass" | "fail" {
+  return score >= PASS_MARK ? "pass" : "fail";
+}
+
+/** Early warning: 3+ absences in the last 14 days, or no recitation for 7+ days. */
+export function earlyWarning(absencesLast14: number, daysSinceLastRecitation: number | null): string | null {
+  if (absencesLast14 >= 3) return `غاب ${absencesLast14} مرات في أسبوعين`;
+  if (daysSinceLastRecitation === null) return "لم يُسجَّل له تسميع بعد";
+  if (daysSinceLastRecitation >= 7) return `لا تسميع منذ ${daysSinceLastRecitation} أيام`;
+  return null;
+}
