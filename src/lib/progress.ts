@@ -42,3 +42,14 @@ export function earlyWarning(absencesLast14: number, daysSinceLastRecitation: nu
   if (daysSinceLastRecitation >= 7) return `لا تسميع منذ ${daysSinceLastRecitation} أيام`;
   return null;
 }
+
+/** Payslip total: monthly = rate; per_session = rate x sessions; plus bonus minus deduction, never below 0. */
+export function payslipTotal(payType: "monthly" | "per_session", rate: number, sessions: number, bonus: number, deduction: number) {
+  const base = payType === "monthly" ? rate : rate * sessions;
+  return { base, total: Math.max(0, base + bonus - deduction) };
+}
+
+/** True when two time ranges on the same day overlap ("HH:MM" strings). */
+export function timesOverlap(aStart: string, aEnd: string, bStart: string, bEnd: string) {
+  return aStart < bEnd && bStart < aEnd;
+}

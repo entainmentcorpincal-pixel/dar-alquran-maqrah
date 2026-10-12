@@ -23,3 +23,14 @@ describe("earlyWarning", () => {
   it("7 days without recitation warns", () => expect(earlyWarning(0, 7)).not.toBeNull());
   it("regular student has no warning", () => expect(earlyWarning(2, 6)).toBeNull());
 });
+
+import { payslipTotal, timesOverlap } from "./progress";
+describe("payslipTotal", () => {
+  it("monthly pays the fixed rate", () => expect(payslipTotal("monthly", 30000, 5, 0, 0).total).toBe(30000));
+  it("per session multiplies by sessions", () => expect(payslipTotal("per_session", 1000, 12, 2000, 500).total).toBe(13500));
+  it("never negative", () => expect(payslipTotal("monthly", 1000, 0, 0, 5000).total).toBe(0));
+});
+describe("timesOverlap", () => {
+  it("back-to-back slots do not overlap", () => expect(timesOverlap("08:00", "09:00", "09:00", "10:00")).toBe(false));
+  it("intersecting slots overlap", () => expect(timesOverlap("08:00", "09:30", "09:00", "10:00")).toBe(true));
+});

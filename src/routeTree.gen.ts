@@ -17,12 +17,15 @@ import { Route as AuthenticatedCertificatesRouteImport } from './routes/_authent
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedFeesRouteImport } from './routes/_authenticated/fees'
 import { Route as AuthenticatedHalaqasRouteImport } from './routes/_authenticated/halaqas'
+import { Route as AuthenticatedKpiRouteImport } from './routes/_authenticated/kpi'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedParentRouteImport } from './routes/_authenticated/parent'
+import { Route as AuthenticatedPayrollRouteImport } from './routes/_authenticated/payroll'
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedStudentsRouteImport } from './routes/_authenticated/students'
 import { Route as AuthenticatedTeamRouteImport } from './routes/_authenticated/team'
+import { Route as AuthenticatedTimetableRouteImport } from './routes/_authenticated/timetable'
 import { Route as ApplySchoolIdRouteImport } from './routes/apply.$schoolId'
 import { Route as VerifyCodeRouteImport } from './routes/verify.$code'
 import { Route as AuthenticatedAttendanceHalaqaIdRouteImport } from './routes/_authenticated/attendance.$halaqaId'
@@ -70,6 +73,11 @@ const AuthenticatedHalaqasRoute = AuthenticatedHalaqasRouteImport.update({
   path: '/halaqas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedKpiRoute = AuthenticatedKpiRouteImport.update({
+  id: '/kpi',
+  path: '/kpi',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
@@ -78,6 +86,11 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
 const AuthenticatedParentRoute = AuthenticatedParentRouteImport.update({
   id: '/parent',
   path: '/parent',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPayrollRoute = AuthenticatedPayrollRouteImport.update({
+  id: '/payroll',
+  path: '/payroll',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
@@ -98,6 +111,11 @@ const AuthenticatedStudentsRoute = AuthenticatedStudentsRouteImport.update({
 const AuthenticatedTeamRoute = AuthenticatedTeamRouteImport.update({
   id: '/team',
   path: '/team',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTimetableRoute = AuthenticatedTimetableRouteImport.update({
+  id: '/timetable',
+  path: '/timetable',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ApplySchoolIdRoute = ApplySchoolIdRouteImport.update({
@@ -143,12 +161,15 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/fees': typeof AuthenticatedFeesRoute
   '/halaqas': typeof AuthenticatedHalaqasRoute
+  '/kpi': typeof AuthenticatedKpiRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/parent': typeof AuthenticatedParentRoute
+  '/payroll': typeof AuthenticatedPayrollRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/students': typeof AuthenticatedStudentsRoute
   '/team': typeof AuthenticatedTeamRoute
+  '/timetable': typeof AuthenticatedTimetableRoute
   '/apply/$schoolId': typeof ApplySchoolIdRoute
   '/verify/$code': typeof VerifyCodeRoute
   '/attendance/$halaqaId': typeof AuthenticatedAttendanceHalaqaIdRoute
@@ -164,12 +185,15 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/fees': typeof AuthenticatedFeesRoute
   '/halaqas': typeof AuthenticatedHalaqasRoute
+  '/kpi': typeof AuthenticatedKpiRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/parent': typeof AuthenticatedParentRoute
+  '/payroll': typeof AuthenticatedPayrollRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/students': typeof AuthenticatedStudentsRoute
   '/team': typeof AuthenticatedTeamRoute
+  '/timetable': typeof AuthenticatedTimetableRoute
   '/apply/$schoolId': typeof ApplySchoolIdRoute
   '/verify/$code': typeof VerifyCodeRoute
   '/attendance/$halaqaId': typeof AuthenticatedAttendanceHalaqaIdRoute
@@ -187,12 +211,15 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/fees': typeof AuthenticatedFeesRoute
   '/_authenticated/halaqas': typeof AuthenticatedHalaqasRoute
+  '/_authenticated/kpi': typeof AuthenticatedKpiRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/parent': typeof AuthenticatedParentRoute
+  '/_authenticated/payroll': typeof AuthenticatedPayrollRoute
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/students': typeof AuthenticatedStudentsRoute
   '/_authenticated/team': typeof AuthenticatedTeamRoute
+  '/_authenticated/timetable': typeof AuthenticatedTimetableRoute
   '/apply/$schoolId': typeof ApplySchoolIdRoute
   '/verify/$code': typeof VerifyCodeRoute
   '/_authenticated/attendance/$halaqaId': typeof AuthenticatedAttendanceHalaqaIdRoute
@@ -210,12 +237,15 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/fees'
     | '/halaqas'
+    | '/kpi'
     | '/onboarding'
     | '/parent'
+    | '/payroll'
     | '/reports'
     | '/settings'
     | '/students'
     | '/team'
+    | '/timetable'
     | '/apply/$schoolId'
     | '/verify/$code'
     | '/attendance/$halaqaId'
@@ -231,12 +261,15 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/fees'
     | '/halaqas'
+    | '/kpi'
     | '/onboarding'
     | '/parent'
+    | '/payroll'
     | '/reports'
     | '/settings'
     | '/students'
     | '/team'
+    | '/timetable'
     | '/apply/$schoolId'
     | '/verify/$code'
     | '/attendance/$halaqaId'
@@ -253,12 +286,15 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/fees'
     | '/_authenticated/halaqas'
+    | '/_authenticated/kpi'
     | '/_authenticated/onboarding'
     | '/_authenticated/parent'
+    | '/_authenticated/payroll'
     | '/_authenticated/reports'
     | '/_authenticated/settings'
     | '/_authenticated/students'
     | '/_authenticated/team'
+    | '/_authenticated/timetable'
     | '/apply/$schoolId'
     | '/verify/$code'
     | '/_authenticated/attendance/$halaqaId'
@@ -333,6 +369,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHalaqasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/kpi': {
+      id: '/_authenticated/kpi'
+      path: '/kpi'
+      fullPath: '/kpi'
+      preLoaderRoute: typeof AuthenticatedKpiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/onboarding': {
       id: '/_authenticated/onboarding'
       path: '/onboarding'
@@ -345,6 +388,13 @@ declare module '@tanstack/react-router' {
       path: '/parent'
       fullPath: '/parent'
       preLoaderRoute: typeof AuthenticatedParentRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/payroll': {
+      id: '/_authenticated/payroll'
+      path: '/payroll'
+      fullPath: '/payroll'
+      preLoaderRoute: typeof AuthenticatedPayrollRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/reports': {
@@ -373,6 +423,13 @@ declare module '@tanstack/react-router' {
       path: '/team'
       fullPath: '/team'
       preLoaderRoute: typeof AuthenticatedTeamRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/timetable': {
+      id: '/_authenticated/timetable'
+      path: '/timetable'
+      fullPath: '/timetable'
+      preLoaderRoute: typeof AuthenticatedTimetableRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/apply/$schoolId': {
@@ -426,12 +483,15 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFeesRoute: typeof AuthenticatedFeesRoute
   AuthenticatedHalaqasRoute: typeof AuthenticatedHalaqasRoute
+  AuthenticatedKpiRoute: typeof AuthenticatedKpiRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedParentRoute: typeof AuthenticatedParentRoute
+  AuthenticatedPayrollRoute: typeof AuthenticatedPayrollRoute
   AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedStudentsRoute: typeof AuthenticatedStudentsRoute
   AuthenticatedTeamRoute: typeof AuthenticatedTeamRoute
+  AuthenticatedTimetableRoute: typeof AuthenticatedTimetableRoute
   AuthenticatedAttendanceHalaqaIdRoute: typeof AuthenticatedAttendanceHalaqaIdRoute
   AuthenticatedCertificateIdRoute: typeof AuthenticatedCertificateIdRoute
   AuthenticatedReceiptPaymentIdRoute: typeof AuthenticatedReceiptPaymentIdRoute
@@ -444,12 +504,15 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFeesRoute: AuthenticatedFeesRoute,
   AuthenticatedHalaqasRoute: AuthenticatedHalaqasRoute,
+  AuthenticatedKpiRoute: AuthenticatedKpiRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedParentRoute: AuthenticatedParentRoute,
+  AuthenticatedPayrollRoute: AuthenticatedPayrollRoute,
   AuthenticatedReportsRoute: AuthenticatedReportsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedStudentsRoute: AuthenticatedStudentsRoute,
   AuthenticatedTeamRoute: AuthenticatedTeamRoute,
+  AuthenticatedTimetableRoute: AuthenticatedTimetableRoute,
   AuthenticatedAttendanceHalaqaIdRoute: AuthenticatedAttendanceHalaqaIdRoute,
   AuthenticatedCertificateIdRoute: AuthenticatedCertificateIdRoute,
   AuthenticatedReceiptPaymentIdRoute: AuthenticatedReceiptPaymentIdRoute,
