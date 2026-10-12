@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { STATUS_LABELS, todayISO } from "@/lib/grading";
 import type { Membership } from "@/lib/school";
+import { saveOrQueue } from "@/lib/offline";
 import { Button } from "@/components/ui/button";
 
 type Status = keyof typeof STATUS_LABELS;
@@ -50,10 +51,10 @@ function Attendance({ m }: { m: Membership }) {
   async function save() {
     setSaving(true);
     const rows = Object.entries(marks).map(([student_id, status]) => ({ student_id, status, date: today, halaqa_id: halaqaId, school_id: m.school_id }));
-    const { error } = await supabase.from("attendance").upsert(rows, { onConflict: "student_id,date" });
+    const r = await saveOrQueue({ table: "attendance", rows, onConflict: "student_id,date" });
     setSaving(false);
-    if (error) { toast.error("تعذّر الحفظ، تحقق من الاتصال"); return; }
-    toast.success("حُفظ الحضور");
+    if (r === "error") { toast.error("تعذّر الحفظ"); return; }
+    toast.success(r === "queued" ? "لا يوجد اتصال: حُفظ على الجهاز وسيُرسل تلقائياً" : "حُفظ الحضور");
     qc.invalidateQueries({ queryKey: ["dashboard", m.school_id] });
   }
 

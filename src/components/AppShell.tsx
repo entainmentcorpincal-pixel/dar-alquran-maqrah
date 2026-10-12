@@ -1,5 +1,7 @@
 import { Link, Navigate, useLocation } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { flushQueue, pendingCount } from "@/lib/offline";
 import { Home, Users, BookOpen, UserCog, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMembership, isManager, type Membership } from "@/lib/school";
@@ -8,6 +10,15 @@ import { dualDate } from "@/lib/grading";
 export function AppShell({ title, children, staffOnly = true }: { title: string; children: (m: Membership) => ReactNode; staffOnly?: boolean }) {
   const { data: m, isLoading } = useMembership();
   const loc = useLocation();
+  const qc = useQueryClient();
+  const [pending, setPending] = useState(0);
+  useEffect(() => {
+    const upd = () => setPending(pendingCount());
+    const go = () => { flushQueue().then((n) => { upd(); if (n) qc.invalidateQueries(); }); };
+    upd(); go();
+    window.addEventListener("online", go); window.addEventListener("taj-queue", upd);
+    return () => { window.removeEventListener("online", go); window.removeEventListener("taj-queue", upd); };
+  }, [qc]);
   if (isLoading) return <div className="flex min-h-screen items-center justify-center text-muted-foreground">جارٍ التحميل…</div>;
   if (!m) return <Navigate to="/onboarding" />;
   if (staffOnly && m.role === "parent") return <Navigate to="/parent" />;
@@ -33,6 +44,7 @@ export function AppShell({ title, children, staffOnly = true }: { title: string;
           </button>
         </div>
         <p className="mt-2 text-sm opacity-85">{greg} · {hijri}</p>
+        {pending > 0 && <p className="mt-2 inline-block rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">{pending} تسجيل بانتظار الاتصال</p>}
       </header>
       <main className="px-4 pt-5">{children(m)}</main>
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t bg-card/95 backdrop-blur">
