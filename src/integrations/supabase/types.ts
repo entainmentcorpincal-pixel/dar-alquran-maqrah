@@ -412,6 +412,63 @@ export type Database = {
           },
         ]
       }
+      payslips: {
+        Row: {
+          base: number
+          bonus: number
+          created_at: string
+          deduction: number
+          id: string
+          member_id: string
+          month: string
+          paid: boolean
+          school_id: string
+          sessions: number
+          total: number
+        }
+        Insert: {
+          base?: number
+          bonus?: number
+          created_at?: string
+          deduction?: number
+          id?: string
+          member_id: string
+          month: string
+          paid?: boolean
+          school_id: string
+          sessions?: number
+          total?: number
+        }
+        Update: {
+          base?: number
+          bonus?: number
+          created_at?: string
+          deduction?: number
+          id?: string
+          member_id?: string
+          month?: string
+          paid?: boolean
+          school_id?: string
+          sessions?: number
+          total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payslips_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "school_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payslips_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -496,6 +553,38 @@ export type Database = {
             columns: ["surah_id"]
             isOneToOne: false
             referencedRelation: "surahs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rooms: {
+        Row: {
+          capacity: number
+          created_at: string
+          id: string
+          name: string
+          school_id: string
+        }
+        Insert: {
+          capacity?: number
+          created_at?: string
+          id?: string
+          name: string
+          school_id: string
+        }
+        Update: {
+          capacity?: number
+          created_at?: string
+          id?: string
+          name?: string
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rooms_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
             referencedColumns: ["id"]
           },
         ]
@@ -606,6 +695,51 @@ export type Database = {
         }
         Relationships: []
       }
+      staff_contracts: {
+        Row: {
+          hired_on: string | null
+          id: string
+          member_id: string
+          pay_type: Database["public"]["Enums"]["pay_type"]
+          phone: string
+          rate: number
+          school_id: string
+        }
+        Insert: {
+          hired_on?: string | null
+          id?: string
+          member_id: string
+          pay_type?: Database["public"]["Enums"]["pay_type"]
+          phone?: string
+          rate?: number
+          school_id: string
+        }
+        Update: {
+          hired_on?: string | null
+          id?: string
+          member_id?: string
+          pay_type?: Database["public"]["Enums"]["pay_type"]
+          phone?: string
+          rate?: number
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_contracts_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: true
+            referencedRelation: "school_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_contracts_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       students: {
         Row: {
           birth_date: string | null
@@ -666,6 +800,51 @@ export type Database = {
           },
         ]
       }
+      substitutions: {
+        Row: {
+          created_at: string
+          date: string
+          halaqa_id: string
+          id: string
+          reason: string
+          school_id: string
+          substitute_id: string
+        }
+        Insert: {
+          created_at?: string
+          date: string
+          halaqa_id: string
+          id?: string
+          reason?: string
+          school_id: string
+          substitute_id: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          halaqa_id?: string
+          id?: string
+          reason?: string
+          school_id?: string
+          substitute_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "substitutions_halaqa_id_fkey"
+            columns: ["halaqa_id"]
+            isOneToOne: false
+            referencedRelation: "halaqas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "substitutions_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       surahs: {
         Row: {
           ayah_count: number
@@ -683,6 +862,58 @@ export type Database = {
           name?: string
         }
         Relationships: []
+      }
+      timetable: {
+        Row: {
+          end_time: string
+          halaqa_id: string
+          id: string
+          room_id: string | null
+          school_id: string
+          start_time: string
+          weekday: number
+        }
+        Insert: {
+          end_time: string
+          halaqa_id: string
+          id?: string
+          room_id?: string | null
+          school_id: string
+          start_time: string
+          weekday: number
+        }
+        Update: {
+          end_time?: string
+          halaqa_id?: string
+          id?: string
+          room_id?: string | null
+          school_id?: string
+          start_time?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "timetable_halaqa_id_fkey"
+            columns: ["halaqa_id"]
+            isOneToOne: false
+            referencedRelation: "halaqas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "timetable_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "timetable_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
@@ -704,6 +935,7 @@ export type Database = {
       is_guardian_of: { Args: { _student: string }; Returns: boolean }
       is_manager: { Args: { _school: string }; Returns: boolean }
       is_member: { Args: { _school: string }; Returns: boolean }
+      is_own_member: { Args: { _member: string }; Returns: boolean }
       is_staff: { Args: { _school: string }; Returns: boolean }
       public_school_info: {
         Args: { _id: string }
@@ -742,6 +974,7 @@ export type Database = {
       attendance_status: "present" | "absent" | "late" | "excused"
       exam_result: "pass" | "fail"
       member_role: "admin" | "supervisor" | "teacher" | "parent"
+      pay_type: "monthly" | "per_session"
       payment_method: "cash" | "transfer"
       recitation_grade:
         | "excellent"
@@ -881,6 +1114,7 @@ export const Constants = {
       attendance_status: ["present", "absent", "late", "excused"],
       exam_result: ["pass", "fail"],
       member_role: ["admin", "supervisor", "teacher", "parent"],
+      pay_type: ["monthly", "per_session"],
       payment_method: ["cash", "transfer"],
       recitation_grade: [
         "excellent",
