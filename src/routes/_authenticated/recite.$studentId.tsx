@@ -9,6 +9,7 @@ import { GRADES, GRADE_LABELS, KIND_LABELS, gradeFromMistakes, type Grade } from
 import { useSurahs, type Membership } from "@/lib/school";
 import { Button } from "@/components/ui/button";
 import { MushafMap } from "@/components/MushafMap";
+import { MushafText } from "@/components/MushafText";
 import { ExamsIjazah } from "@/components/ExamsIjazah";
 import { saveOrQueue } from "@/lib/offline";
 
@@ -39,18 +40,29 @@ function Recite({ m }: { m: Membership }) {
   const [from, setFrom] = useState(1);
   const [to, setTo] = useState(5);
   const [mistakes, setMistakes] = useState(0);
+  const [markedWords, setMarkedWords] = useState<Set<string>>(new Set());
   const [grade, setGrade] = useState<Grade | null>(null);
   const [note, setNote] = useState("");
   const sid = surahId ?? last?.surah_id ?? 1;
   const max = surahs?.find((s) => s.id === sid)?.ayah_count ?? 286;
   const effGrade = grade ?? gradeFromMistakes(mistakes);
 
+  function toggleWord(key: string) {
+    setMarkedWords((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) { next.delete(key); setMistakes((n) => Math.max(0, n - 1)); }
+      else { next.add(key); setMistakes((n) => n + 1); }
+      return next;
+    });
+  }
+
   async function save() {
     if (from < 1 || to < from || to > max) { toast.error(`الآيات بين 1 و ${max}`); return; }
-    const r = await saveOrQueue({ table: "recitations", rows: [{ id: crypto.randomUUID(), school_id: m.school_id, student_id: studentId, kind, surah_id: sid, from_ayah: from, to_ayah: to, mistakes, grade: effGrade, note }] });
+    const wordNote = markedWords.size > 0 ? `كلمات أخطأ فيها: ${[...markedWords].join("، ")}` : "";
+    const r = await saveOrQueue({ table: "recitations", rows: [{ id: crypto.randomUUID(), school_id: m.school_id, student_id: studentId, kind, surah_id: sid, from_ayah: from, to_ayah: to, mistakes, grade: effGrade, note: [note, wordNote].filter(Boolean).join("\n") }] });
     if (r === "error") { toast.error("تعذّر الحفظ"); return; }
     toast.success(r === "queued" ? "لا يوجد اتصال: حُفظ على الجهاز وسيُرسل تلقائياً" : "سُجّل التسميع");
-    setMistakes(0); setGrade(null); setNote("");
+    setMistakes(0); setMarkedWords(new Set()); setGrade(null); setNote("");
     qc.invalidateQueries({ queryKey: ["recite", studentId] });
     qc.invalidateQueries({ queryKey: ["mushaf", studentId] });
     qc.invalidateQueries({ queryKey: ["dashboard", m.school_id] });
@@ -89,6 +101,7 @@ function Recite({ m }: { m: Membership }) {
         </div>
         <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="ملاحظة للولي (اختياري)" className="w-full rounded-md border bg-background p-3" />
       </div>
+      <MushafText surah={sid} from={from} to={to} marked={markedWords} onToggle={toggleWord} />
       <Button onClick={save} className="h-14 w-full text-lg font-bold">حفظ التسميع</Button>
       <MushafMap studentId={studentId} />
       <ExamsIjazah m={m} studentId={studentId} />
