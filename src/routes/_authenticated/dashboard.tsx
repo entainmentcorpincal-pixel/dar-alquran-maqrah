@@ -79,9 +79,18 @@ function Dashboard({ m }: { m: Membership }) {
           <Link to="/admissions" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">القبول</Link>
           <Link to="/settings" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">الإعدادات</Link>
           <Link to="/team" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">الفريق</Link>
+          <Link to="/timetable" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">الجدول</Link>
+          <Link to="/payroll" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">الرواتب</Link>
+          <Link to="/kpi" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">المؤشرات</Link>
           <Link to="/fees" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">الرسوم</Link>
           <Link to="/certificates" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">الشهادات</Link>
           <Link to="/reports" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">التقارير</Link>
+        </div>
+      )}
+      {!isManager(m.role) && (
+        <div className="grid grid-cols-2 gap-2">
+          <Link to="/timetable" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">جدولي</Link>
+          <Link to="/payroll" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">راتبي</Link>
         </div>
       )}
       <section>
