@@ -60,7 +60,8 @@ function AuthPage() {
   return (
     <div className="bg-hero pattern-star flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm rounded-3xl bg-card p-6 shadow-soft">
-        <h1 className="text-center text-2xl font-extrabold text-primary">دار القرآن الكريم</h1>
+        <img src={logoAsset.url} alt="شعار دار القرآن الكريم" className="mx-auto h-24 w-24 rounded-full object-contain" />
+        <h1 className="mt-3 text-center text-2xl font-extrabold text-primary">دار القرآن الكريم</h1>
         <p className="mt-1 text-center text-muted-foreground">{mode === "in" ? "مرحباً بعودتك" : "أنشئ حسابك"}</p>
         <form onSubmit={submit} className="mt-6 space-y-4">
           {mode === "up" && (
