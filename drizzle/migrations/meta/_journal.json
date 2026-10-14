@@ -29,6 +29,13 @@
       "when": 1791782714324,
       "tag": "0003_timetable_hr",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791955846959,
+      "tag": "0004_claim_invites_require_verified_email",
+      "breakpoints": true
     }
   ]
 }
