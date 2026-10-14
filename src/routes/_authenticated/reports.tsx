@@ -44,7 +44,12 @@ function Reports({ m }: { m: Membership }) {
   function exportCsv() {
     if (!data) return;
     const head = ["الطالب", "الحلقة", "حضور", "غياب", "جلسات تسميع", "آيات جديدة"];
-    const lines = [head, ...data.map((r) => [r.name, r.halaqa, r.present, r.absent, r.sessions, r.newAyahs])].map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
+    const cell = (v: unknown) => {
+      let s = String(v);
+      if (/^[=+\-@]/.test(s)) s = "'" + s;
+      return `"${s.replace(/"/g, '""')}"`;
+    };
+    const lines = [head, ...data.map((r) => [r.name, r.halaqa, r.present, r.absent, r.sessions, r.newAyahs])].map((l) => l.map(cell).join(","));
     const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `report-${month}.csv`; a.click();
   }
