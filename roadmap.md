@@ -7,6 +7,8 @@
 - Batch 4: timetable + rooms + conflict checks + substitutes, staff contracts + payroll, KPI dashboard
 - Batch 5: interactive mushaf (Tanzil uthmani-min / KFGQPC text, SHA-256 pinned, tap-a-word mistakes, integrity tests)
 
+## Cancelled
+- Online payments — school is free, fees are cash/transfer only (user decision 2026-10-14)
+
 ## Blocked / later
-- Online payments — Paddle requires a paid workspace plan; user must upgrade, or use own Stripe keys
 - WhatsApp/SMS parent messaging — deferred by user
