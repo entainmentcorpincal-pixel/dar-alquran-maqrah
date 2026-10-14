@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/timetable")({
-  head: () => ({ meta: [{ title: "الجدول والقاعات — تاج الوقار" }, { name: "description", content: "الجدول الأسبوعي للحلقات والقاعات والبدائل." }, { property: "og:title", content: "الجدول والقاعات — تاج الوقار" }, { property: "og:description", content: "الجدول الأسبوعي والقاعات والبدائل." }] }),
+  head: () => ({ meta: [{ title: "الجدول والقاعات — دار القرآن الكريم" }, { name: "description", content: "الجدول الأسبوعي للحلقات والقاعات والبدائل." }, { property: "og:title", content: "الجدول والقاعات — دار القرآن الكريم" }, { property: "og:description", content: "الجدول الأسبوعي والقاعات والبدائل." }] }),
   component: () => <AppShell title="الجدول">{(m) => <Timetable m={m} />}</AppShell>,
 });
 

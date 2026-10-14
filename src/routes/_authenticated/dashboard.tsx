@@ -8,7 +8,7 @@ import { getPrayerTimes } from "@/lib/public.functions";
 import { earlyWarning } from "@/lib/progress";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "لوحة المدرسة — تاج الوقار" }, { name: "description", content: "ملخص اليوم: الطلاب والحضور والتسميع." }, { property: "og:title", content: "لوحة المدرسة — تاج الوقار" }, { property: "og:description", content: "ملخص اليوم: الطلاب والحضور والتسميع." }] }),
+  head: () => ({ meta: [{ title: "لوحة المدرسة — دار القرآن الكريم" }, { name: "description", content: "ملخص اليوم: الطلاب والحضور والتسميع." }, { property: "og:title", content: "لوحة المدرسة — دار القرآن الكريم" }, { property: "og:description", content: "ملخص اليوم: الطلاب والحضور والتسميع." }] }),
   component: () => <AppShell title="لوحة اليوم">{(m) => <Dashboard m={m} />}</AppShell>,
 });
 

@@ -16,7 +16,7 @@ import { saveOrQueue } from "@/lib/offline";
 type Kind = keyof typeof KIND_LABELS;
 
 export const Route = createFileRoute("/_authenticated/recite/$studentId")({
-  head: () => ({ meta: [{ title: "تسميع الطالب — تاج الوقار" }, { name: "description", content: "سجّل السبق والسبقي والمنزل للطالب." }, { property: "og:title", content: "تسميع الطالب — تاج الوقار" }, { property: "og:description", content: "سجّل السبق والسبقي والمنزل للطالب." }] }),
+  head: () => ({ meta: [{ title: "تسميع الطالب — دار القرآن الكريم" }, { name: "description", content: "سجّل السبق والسبقي والمنزل للطالب." }, { property: "og:title", content: "تسميع الطالب — دار القرآن الكريم" }, { property: "og:description", content: "سجّل السبق والسبقي والمنزل للطالب." }] }),
   component: () => <AppShell title="التسميع">{(m) => <Recite m={m} />}</AppShell>,
 });
 

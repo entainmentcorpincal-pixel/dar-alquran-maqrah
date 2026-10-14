@@ -6,9 +6,9 @@ export const Route = createFileRoute("/verify/$code")({
   loader: ({ params }) => verifyCertificate({ data: { code: params.code } }),
   head: () => ({
     meta: [
-      { title: "التحقق من شهادة — تاج الوقار" },
+      { title: "التحقق من شهادة — دار القرآن الكريم" },
       { name: "description", content: "تحقق من صحة شهادة صادرة عن مدرسة قرآنية." },
-      { property: "og:title", content: "التحقق من شهادة — تاج الوقار" },
+      { property: "og:title", content: "التحقق من شهادة — دار القرآن الكريم" },
       { property: "og:description", content: "تحقق من صحة شهادة صادرة عن مدرسة قرآنية." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

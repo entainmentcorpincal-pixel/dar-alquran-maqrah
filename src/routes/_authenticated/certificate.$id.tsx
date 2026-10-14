@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/certificate/$id")({
-  head: () => ({ meta: [{ title: "شهادة — تاج الوقار" }, { name: "description", content: "شهادة قابلة للطباعة مع رمز تحقق." }, { property: "og:title", content: "شهادة — تاج الوقار" }, { property: "og:description", content: "شهادة قابلة للطباعة مع رمز تحقق." }] }),
+  head: () => ({ meta: [{ title: "شهادة — دار القرآن الكريم" }, { name: "description", content: "شهادة قابلة للطباعة مع رمز تحقق." }, { property: "og:title", content: "شهادة — دار القرآن الكريم" }, { property: "og:description", content: "شهادة قابلة للطباعة مع رمز تحقق." }] }),
   component: Certificate,
 });
 

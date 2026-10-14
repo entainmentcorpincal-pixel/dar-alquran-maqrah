@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 
 export const Route = createFileRoute("/_authenticated/settings")({
-  head: () => ({ meta: [{ title: "إعدادات المدرسة — تاج الوقار" }, { name: "description", content: "المدينة وأوقات الصلاة ووضع رمضان والتسجيل." }, { property: "og:title", content: "إعدادات المدرسة — تاج الوقار" }, { property: "og:description", content: "إعدادات المدرسة." }] }),
+  head: () => ({ meta: [{ title: "إعدادات المدرسة — دار القرآن الكريم" }, { name: "description", content: "المدينة وأوقات الصلاة ووضع رمضان والتسجيل." }, { property: "og:title", content: "إعدادات المدرسة — دار القرآن الكريم" }, { property: "og:description", content: "إعدادات المدرسة." }] }),
   component: () => <AppShell title="الإعدادات">{(m) => m.role === "admin" ? <Settings m={m} /> : <p className="text-muted-foreground">للمدير فقط.</p>}</AppShell>,
 });
 

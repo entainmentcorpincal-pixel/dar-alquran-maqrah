@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/payroll")({
-  head: () => ({ meta: [{ title: "الموظفون والرواتب — تاج الوقار" }, { name: "description", content: "عقود المحفّظين وكشوف الرواتب الشهرية." }, { property: "og:title", content: "الموظفون والرواتب — تاج الوقار" }, { property: "og:description", content: "عقود المحفّظين وكشوف الرواتب." }] }),
+  head: () => ({ meta: [{ title: "الموظفون والرواتب — دار القرآن الكريم" }, { name: "description", content: "عقود المحفّظين وكشوف الرواتب الشهرية." }, { property: "og:title", content: "الموظفون والرواتب — دار القرآن الكريم" }, { property: "og:description", content: "عقود المحفّظين وكشوف الرواتب." }] }),
   component: () => <AppShell title="الرواتب">{(m) => <Payroll m={m} />}</AppShell>,
 });
 
