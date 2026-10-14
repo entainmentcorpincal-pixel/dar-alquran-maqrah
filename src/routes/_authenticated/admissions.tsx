@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/admissions")({
-  head: () => ({ meta: [{ title: "القبول والتسجيل — تاج الوقار" }, { name: "description", content: "طلبات التسجيل وقائمة الانتظار." }, { property: "og:title", content: "القبول والتسجيل — تاج الوقار" }, { property: "og:description", content: "طلبات التسجيل وقائمة الانتظار." }] }),
+  head: () => ({ meta: [{ title: "القبول والتسجيل — دار القرآن الكريم" }, { name: "description", content: "طلبات التسجيل وقائمة الانتظار." }, { property: "og:title", content: "القبول والتسجيل — دار القرآن الكريم" }, { property: "og:description", content: "طلبات التسجيل وقائمة الانتظار." }] }),
   component: () => <AppShell title="القبول">{(m) => isManager(m.role) ? <Admissions m={m} /> : <p className="text-muted-foreground">للإدارة فقط.</p>}</AppShell>,
 });
 

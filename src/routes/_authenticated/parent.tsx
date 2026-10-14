@@ -9,7 +9,7 @@ import { formatDZD } from "@/lib/progress";
 import { GRADE_LABELS, KIND_LABELS, STATUS_LABELS } from "@/lib/grading";
 
 export const Route = createFileRoute("/_authenticated/parent")({
-  head: () => ({ meta: [{ title: "متابعة الأبناء — تاج الوقار" }, { name: "description", content: "حضور أبنائك وإنجازهم اليومي في الحفظ." }, { property: "og:title", content: "متابعة الأبناء — تاج الوقار" }, { property: "og:description", content: "حضور أبنائك وإنجازهم اليومي في الحفظ." }] }),
+  head: () => ({ meta: [{ title: "متابعة الأبناء — دار القرآن الكريم" }, { name: "description", content: "حضور أبنائك وإنجازهم اليومي في الحفظ." }, { property: "og:title", content: "متابعة الأبناء — دار القرآن الكريم" }, { property: "og:description", content: "حضور أبنائك وإنجازهم اليومي في الحفظ." }] }),
   component: () => <AppShell title="أبنائي" staffOnly={false}>{() => <Parent />}</AppShell>,
 });
 

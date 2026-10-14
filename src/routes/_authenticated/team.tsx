@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/team")({
-  head: () => ({ meta: [{ title: "فريق المدرسة — تاج الوقار" }, { name: "description", content: "المحفّظون والمشرفون ودعواتهم." }, { property: "og:title", content: "فريق المدرسة — تاج الوقار" }, { property: "og:description", content: "المحفّظون والمشرفون ودعواتهم." }] }),
+  head: () => ({ meta: [{ title: "فريق المدرسة — دار القرآن الكريم" }, { name: "description", content: "المحفّظون والمشرفون ودعواتهم." }, { property: "og:title", content: "فريق المدرسة — دار القرآن الكريم" }, { property: "og:description", content: "المحفّظون والمشرفون ودعواتهم." }] }),
   component: () => <AppShell title="الفريق">{(m) => <Team m={m} />}</AppShell>,
 });
 

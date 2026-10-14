@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/certificates")({
-  head: () => ({ meta: [{ title: "الشهادات — تاج الوقار" }, { name: "description", content: "إصدار شهادات الطلاب مع رمز تحقق." }, { property: "og:title", content: "الشهادات — تاج الوقار" }, { property: "og:description", content: "إصدار شهادات الطلاب مع رمز تحقق." }] }),
+  head: () => ({ meta: [{ title: "الشهادات — دار القرآن الكريم" }, { name: "description", content: "إصدار شهادات الطلاب مع رمز تحقق." }, { property: "og:title", content: "الشهادات — دار القرآن الكريم" }, { property: "og:description", content: "إصدار شهادات الطلاب مع رمز تحقق." }] }),
   component: () => <AppShell title="الشهادات">{(m) => <Certs m={m} />}</AppShell>,
 });
 

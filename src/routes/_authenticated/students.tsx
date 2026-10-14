@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/_authenticated/students")({
-  head: () => ({ meta: [{ title: "الطلاب — تاج الوقار" }, { name: "description", content: "سجل طلاب المدرسة وأوليائهم." }, { property: "og:title", content: "الطلاب — تاج الوقار" }, { property: "og:description", content: "سجل طلاب المدرسة وأوليائهم." }] }),
+  head: () => ({ meta: [{ title: "الطلاب — دار القرآن الكريم" }, { name: "description", content: "سجل طلاب المدرسة وأوليائهم." }, { property: "og:title", content: "الطلاب — دار القرآن الكريم" }, { property: "og:description", content: "سجل طلاب المدرسة وأوليائهم." }] }),
   component: () => <AppShell title="الطلاب">{(m) => <Students m={m} />}</AppShell>,
 });
 

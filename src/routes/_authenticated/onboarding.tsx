@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
-  head: () => ({ meta: [{ title: "إعداد المدرسة — تاج الوقار" }, { name: "description", content: "أنشئ مدرستك وحلقاتها الأولى." }, { property: "og:title", content: "إعداد المدرسة — تاج الوقار" }, { property: "og:description", content: "أنشئ مدرستك وحلقاتها الأولى." }] }),
+  head: () => ({ meta: [{ title: "إعداد المدرسة — دار القرآن الكريم" }, { name: "description", content: "أنشئ مدرستك وحلقاتها الأولى." }, { property: "og:title", content: "إعداد المدرسة — دار القرآن الكريم" }, { property: "og:description", content: "أنشئ مدرستك وحلقاتها الأولى." }] }),
   component: Onboarding,
 });
 
@@ -44,7 +44,7 @@ function Onboarding() {
       <h1 className="text-3xl font-extrabold text-primary">أهلاً بك 👋</h1>
       <p className="mt-2 text-muted-foreground">لنُعدّ مدرستك في دقيقة. إن كنت محفّظاً أو ولي أمر، اطلب من مدير المدرسة إضافة بريدك ثم أعد الدخول.</p>
       <form onSubmit={create} className="mt-6 space-y-5 rounded-3xl border bg-card p-5 shadow-soft">
-        <div className="space-y-1.5"><Label>اسم المدرسة</Label><Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="مدرسة تاج الوقار" className="h-12 text-base" /></div>
+        <div className="space-y-1.5"><Label>اسم المدرسة</Label><Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="دار القرآن الكريم" className="h-12 text-base" /></div>
         <div className="space-y-1.5"><Label>اسمك</Label><Input required value={me} onChange={(e) => setMe(e.target.value)} className="h-12 text-base" /></div>
         <div className="space-y-1.5">
           <Label>الرواية الأساسية</Label>

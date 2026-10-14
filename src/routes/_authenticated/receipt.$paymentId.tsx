@@ -5,7 +5,7 @@ import { formatDZD } from "@/lib/progress";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/receipt/$paymentId")({
-  head: () => ({ meta: [{ title: "إيصال دفع — تاج الوقار" }, { name: "description", content: "إيصال دفع قابل للطباعة." }, { property: "og:title", content: "إيصال دفع — تاج الوقار" }, { property: "og:description", content: "إيصال دفع قابل للطباعة." }] }),
+  head: () => ({ meta: [{ title: "إيصال دفع — دار القرآن الكريم" }, { name: "description", content: "إيصال دفع قابل للطباعة." }, { property: "og:title", content: "إيصال دفع — دار القرآن الكريم" }, { property: "og:description", content: "إيصال دفع قابل للطباعة." }] }),
   component: Receipt,
 });
 

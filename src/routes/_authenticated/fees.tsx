@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/fees")({
-  head: () => ({ meta: [{ title: "الرسوم والتحصيل — تاج الوقار" }, { name: "description", content: "فواتير الطلاب والتحصيل النقدي والتحويل والإيصالات." }, { property: "og:title", content: "الرسوم والتحصيل — تاج الوقار" }, { property: "og:description", content: "فواتير الطلاب والتحصيل والإيصالات." }] }),
+  head: () => ({ meta: [{ title: "الرسوم والتحصيل — دار القرآن الكريم" }, { name: "description", content: "فواتير الطلاب والتحصيل النقدي والتحويل والإيصالات." }, { property: "og:title", content: "الرسوم والتحصيل — دار القرآن الكريم" }, { property: "og:description", content: "فواتير الطلاب والتحصيل والإيصالات." }] }),
   component: () => <AppShell title="الرسوم">{(m) => isManager(m.role) ? <Fees m={m} /> : <p className="text-muted-foreground">هذه الصفحة للإدارة فقط.</p>}</AppShell>,
 });
 

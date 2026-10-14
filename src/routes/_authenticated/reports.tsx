@@ -7,7 +7,7 @@ import type { Membership } from "@/lib/school";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/reports")({
-  head: () => ({ meta: [{ title: "التقارير — تاج الوقار" }, { name: "description", content: "تقرير شهري للحضور والتسميع مع التصدير." }, { property: "og:title", content: "التقارير — تاج الوقار" }, { property: "og:description", content: "تقرير شهري للحضور والتسميع." }] }),
+  head: () => ({ meta: [{ title: "التقارير — دار القرآن الكريم" }, { name: "description", content: "تقرير شهري للحضور والتسميع مع التصدير." }, { property: "og:title", content: "التقارير — دار القرآن الكريم" }, { property: "og:description", content: "تقرير شهري للحضور والتسميع." }] }),
   component: () => <AppShell title="التقارير">{(m) => <Reports m={m} />}</AppShell>,
 });
 

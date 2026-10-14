@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/halaqas")({
-  head: () => ({ meta: [{ title: "الحلقات — تاج الوقار" }, { name: "description", content: "حلقات المدرسة ومحفّظوها." }, { property: "og:title", content: "الحلقات — تاج الوقار" }, { property: "og:description", content: "حلقات المدرسة ومحفّظوها." }] }),
+  head: () => ({ meta: [{ title: "الحلقات — دار القرآن الكريم" }, { name: "description", content: "حلقات المدرسة ومحفّظوها." }, { property: "og:title", content: "الحلقات — دار القرآن الكريم" }, { property: "og:description", content: "حلقات المدرسة ومحفّظوها." }] }),
   component: () => <AppShell title="الحلقات">{(m) => <Halaqas m={m} />}</AppShell>,
 });
 

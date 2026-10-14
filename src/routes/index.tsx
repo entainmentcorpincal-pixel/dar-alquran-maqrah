@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "مدرسة تاج الوقار — إدارة الحلقات القرآنية" },
+      { title: "دار القرآن الكريم — إدارة الحلقات القرآنية" },
       { name: "description", content: "سجّل الحضور والتسميع في ثوانٍ، وتابع إنجاز الطلاب مع أوليائهم في منصة عربية بسيطة." },
-      { property: "og:title", content: "مدرسة تاج الوقار — إدارة الحلقات القرآنية" },
+      { property: "og:title", content: "دار القرآن الكريم — إدارة الحلقات القرآنية" },
       { property: "og:description", content: "حضور وتسميع ومتابعة أولياء في منصة عربية بسيطة للمدارس القرآنية." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -29,7 +29,7 @@ function Index() {
       <section className="bg-hero pattern-star px-6 pb-16 pt-10 text-primary-foreground">
         <div className="mx-auto max-w-3xl">
           <p className="font-quran text-accent text-xl">خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ</p>
-          <h1 className="mt-6 text-4xl font-extrabold leading-tight sm:text-5xl">مدرسة تاج الوقار</h1>
+          <h1 className="mt-6 text-4xl font-extrabold leading-tight sm:text-5xl">دار القرآن الكريم</h1>
           <p className="mt-4 max-w-xl text-lg opacity-90">منصة بسيطة لإدارة الحلقات القرآنية: الحضور والتسميع ومتابعة الأولياء، مصمّمة للمحفّظ أولاً.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90 text-base font-bold">

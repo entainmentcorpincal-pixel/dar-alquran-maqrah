@@ -6,7 +6,7 @@ import { isManager, type Membership } from "@/lib/school";
 import { formatDZD } from "@/lib/progress";
 
 export const Route = createFileRoute("/_authenticated/kpi")({
-  head: () => ({ meta: [{ title: "مؤشرات الأداء — تاج الوقار" }, { name: "description", content: "نسب الحضور والإنجاز والتحصيل لكل حلقة." }, { property: "og:title", content: "مؤشرات الأداء — تاج الوقار" }, { property: "og:description", content: "نسب الحضور والإنجاز والتحصيل." }] }),
+  head: () => ({ meta: [{ title: "مؤشرات الأداء — دار القرآن الكريم" }, { name: "description", content: "نسب الحضور والإنجاز والتحصيل لكل حلقة." }, { property: "og:title", content: "مؤشرات الأداء — دار القرآن الكريم" }, { property: "og:description", content: "نسب الحضور والإنجاز والتحصيل." }] }),
   component: () => <AppShell title="المؤشرات">{(m) => isManager(m.role) ? <Kpi m={m} /> : <p className="text-muted-foreground">للإدارة فقط.</p>}</AppShell>,
 });
 

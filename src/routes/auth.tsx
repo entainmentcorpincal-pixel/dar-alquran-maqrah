@@ -10,9 +10,9 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "الدخول — مدرسة تاج الوقار" },
+      { title: "الدخول — دار القرآن الكريم" },
       { name: "description", content: "سجّل الدخول أو أنشئ حساباً لإدارة مدرستك القرآنية." },
-      { property: "og:title", content: "الدخول — مدرسة تاج الوقار" },
+      { property: "og:title", content: "الدخول — دار القرآن الكريم" },
       { property: "og:description", content: "سجّل الدخول أو أنشئ حساباً لإدارة مدرستك القرآنية." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -60,7 +60,7 @@ function AuthPage() {
   return (
     <div className="bg-hero pattern-star flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm rounded-3xl bg-card p-6 shadow-soft">
-        <h1 className="text-center text-2xl font-extrabold text-primary">مدرسة تاج الوقار</h1>
+        <h1 className="text-center text-2xl font-extrabold text-primary">دار القرآن الكريم</h1>
         <p className="mt-1 text-center text-muted-foreground">{mode === "in" ? "مرحباً بعودتك" : "أنشئ حسابك"}</p>
         <form onSubmit={submit} className="mt-6 space-y-4">
           {mode === "up" && (

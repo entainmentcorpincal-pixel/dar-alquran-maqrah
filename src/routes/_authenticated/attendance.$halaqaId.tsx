@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 type Status = keyof typeof STATUS_LABELS;
 
 export const Route = createFileRoute("/_authenticated/attendance/$halaqaId")({
-  head: () => ({ meta: [{ title: "حضور الحلقة — تاج الوقار" }, { name: "description", content: "سجّل حضور طلاب الحلقة بسرعة." }, { property: "og:title", content: "حضور الحلقة — تاج الوقار" }, { property: "og:description", content: "سجّل حضور طلاب الحلقة بسرعة." }] }),
+  head: () => ({ meta: [{ title: "حضور الحلقة — دار القرآن الكريم" }, { name: "description", content: "سجّل حضور طلاب الحلقة بسرعة." }, { property: "og:title", content: "حضور الحلقة — دار القرآن الكريم" }, { property: "og:description", content: "سجّل حضور طلاب الحلقة بسرعة." }] }),
   component: () => <AppShell title="حضور اليوم">{(m) => <Attendance m={m} />}</AppShell>,
 });
 
