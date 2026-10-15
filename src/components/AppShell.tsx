@@ -1,4 +1,4 @@
-import { Link, Navigate, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { flushQueue, pendingCount } from "@/lib/offline";
@@ -19,9 +19,12 @@ export function AppShell({ title, children, staffOnly = true }: { title: string;
     window.addEventListener("online", go); window.addEventListener("taj-queue", upd);
     return () => { window.removeEventListener("online", go); window.removeEventListener("taj-queue", upd); };
   }, [qc]);
-  if (isLoading) return <div className="flex min-h-screen items-center justify-center text-muted-foreground">جارٍ التحميل…</div>;
-  if (!m) return <Navigate to="/onboarding" />;
-  if (staffOnly && m.role === "parent") return <Navigate to="/parent" />;
+  const navigate = useNavigate();
+  const redirectTo = isLoading ? null : !m ? "/onboarding" : staffOnly && m.role === "parent" ? "/parent" : null;
+  useEffect(() => {
+    if (redirectTo) navigate({ to: redirectTo, replace: true });
+  }, [redirectTo, navigate]);
+  if (isLoading || redirectTo || !m) return <div className="flex min-h-screen items-center justify-center text-muted-foreground">جارٍ التحميل…</div>;
   const { hijri, greg } = dualDate();
   const nav = m.role === "parent"
     ? [{ to: "/parent", label: "أبنائي", icon: Home }]
