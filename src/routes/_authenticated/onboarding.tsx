@@ -1,5 +1,5 @@
-import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,8 +24,10 @@ function Onboarding() {
   const [riwaya, setRiwaya] = useState("hafs");
   const [halaqas, setHalaqas] = useState("حلقة الفجر\nحلقة العصر");
   const [busy, setBusy] = useState(false);
-  if (isLoading) return null;
-  if (m) return <Navigate to="/dashboard" />;
+  useEffect(() => {
+    if (!isLoading && m) nav({ to: "/dashboard", replace: true });
+  }, [isLoading, m, nav]);
+  if (isLoading || m) return null;
 
   async function create(e: React.FormEvent) {
     e.preventDefault();
