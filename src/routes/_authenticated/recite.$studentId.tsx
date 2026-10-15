@@ -12,6 +12,7 @@ import { MushafMap } from "@/components/MushafMap";
 import { MushafText } from "@/components/MushafText";
 import { ExamsIjazah } from "@/components/ExamsIjazah";
 import { saveOrQueue } from "@/lib/offline";
+import { PracticePlanCard } from "@/components/PracticePlanCard";
 
 type Kind = keyof typeof KIND_LABELS;
 
@@ -102,6 +103,7 @@ function Recite({ m }: { m: Membership }) {
         <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="ملاحظة للولي (اختياري)" className="w-full rounded-md border bg-background p-3" />
       </div>
       <MushafText surah={sid} from={from} to={to} marked={markedWords} onToggle={toggleWord} />
+      <PracticePlanCard surahName={surahs?.find((s) => s.id === sid)?.name ?? ""} surahId={sid} from={from} to={to} mistakes={mistakes} words={[...markedWords]} teacherNote={note} onAppendNote={(t) => setNote((n) => [n, t].filter(Boolean).join("\n"))} />
       <Button onClick={save} className="h-14 w-full text-lg font-bold">حفظ التسميع</Button>
       <MushafMap studentId={studentId} />
       <ExamsIjazah m={m} studentId={studentId} />
