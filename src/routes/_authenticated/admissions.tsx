@@ -33,7 +33,8 @@ function Admissions({ m }: { m: Membership }) {
     },
   });
   const refresh = () => qc.invalidateQueries({ queryKey: ["apps", sid] });
-  const link = typeof window !== "undefined" ? `${window.location.origin}/apply/${sid}` : "";
+  // Always share the public published site: the preview domain requires a Lovable sign-in.
+  const link = `https://dar-alquran-maqrah.lovable.app/apply/${sid}`;
 
   async function setStatus(id: string, status: St) {
     await supabase.from("applications").update(level[id] !== undefined ? { status, placement_level: level[id] } : { status }).eq("id", id);
