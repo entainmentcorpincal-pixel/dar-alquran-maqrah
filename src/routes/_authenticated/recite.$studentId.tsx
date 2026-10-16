@@ -106,7 +106,7 @@ function Recite({ m }: { m: Membership }) {
       <MushafText surah={sid} from={from} to={to} marked={markedWords} onToggle={toggleWord} />
       <PracticePlanCard surahName={surahs?.find((s) => s.id === sid)?.name ?? ""} surahId={sid} from={from} to={to} mistakes={mistakes} words={[...markedWords]} teacherNote={note} onAppendNote={(t) => setNote((n) => [n, t].filter(Boolean).join("\n"))} />
       <Button onClick={save} className="h-14 w-full text-lg font-bold">حفظ التسميع</Button>
-      <ErrorPatternsCard studentId={studentId} />
+      <ErrorPatternsCard studentId={studentId} studentName={data?.name ?? ""} />
       <MushafMap studentId={studentId} />
       <ExamsIjazah m={m} studentId={studentId} />
       <section>

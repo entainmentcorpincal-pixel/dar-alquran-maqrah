@@ -1,13 +1,42 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Sparkles } from "lucide-react";
+import { Printer, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { analyzeErrorPatterns, type PatternReport } from "@/lib/practice.functions";
 
 const SEV: Record<string, string> = { "عالية": "bg-destructive text-destructive-foreground", "متوسطة": "bg-accent text-accent-foreground", "منخفضة": "bg-muted text-muted-foreground" };
 
-export function ErrorPatternsCard({ studentId }: { studentId: string }) {
+const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+function printReport(report: PatternReport, studentName: string) {
+  const w = window.open("", "_blank");
+  if (!w) { toast.error("اسمح بفتح النوافذ المنبثقة للطباعة"); return; }
+  const date = new Date().toLocaleDateString("ar-DZ", { year: "numeric", month: "long", day: "numeric" });
+  const pats = report.patterns.map((p) => `<tr><td><b>${esc(p.title)}</b><div class="m">${esc(p.evidence)}</div></td><td class="c">${esc(p.severity)}</td></tr>`).join("");
+  const pris = [...report.priorities].sort((a, b) => a.rank - b.rank).map((p) => `<tr><td class="c"><b>${esc(p.rank)}</b></td><td><b>${esc(p.reference)}</b><div class="m">${esc(p.reason)}</div><div>${esc(p.action)}</div></td></tr>`).join("");
+  const next = (report.nextSessions ?? []).map((s) => `<li>${esc(s)}</li>`).join("");
+  w.document.write(`<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>تقرير مراجعة — ${esc(studentName)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>@page{size:A4;margin:16mm}body{font-family:Tajawal,sans-serif;color:#222;line-height:1.7;margin:0;padding:16px}
+header{display:flex;align-items:center;gap:14px;border-bottom:3px solid #4a5a2a;padding-bottom:10px;margin-bottom:14px}
+header img{width:64px;height:64px}h1{margin:0;color:#4a5a2a;font-size:22px}h2{color:#4a5a2a;font-size:17px;border-right:4px solid #b8962e;padding-right:8px;margin-top:20px}
+table{width:100%;border-collapse:collapse}td{border:1px solid #ccc;padding:8px;vertical-align:top}.c{text-align:center;width:70px}.m{color:#555;font-size:13px}
+.info{display:flex;justify-content:space-between;background:#f6f2e6;padding:8px 12px;border-radius:8px}.sig{display:flex;justify-content:space-between;margin-top:40px}
+.btn{position:fixed;top:10px;left:10px;padding:8px 16px;background:#4a5a2a;color:#fff;border:0;border-radius:6px;font-family:inherit}@media print{.btn{display:none}}</style></head><body>
+<button class="btn" onclick="print()">طباعة / حفظ PDF</button>
+<header><img src="/favicon.svg" alt=""><div><h1>دار القرآن الكريم</h1><div>تقرير أنماط الأخطاء وأولويات المراجعة</div></div></header>
+<div class="info"><span>الطالب: <b>${esc(studentName)}</b></span><span>التاريخ: ${esc(date)}</span></div>
+<h2>الملخص</h2><p>${esc(report.summary)}</p>
+<h2>الأنماط المتكررة</h2><table><tr><td><b>النمط</b></td><td class="c"><b>الشدة</b></td></tr>${pats}</table>
+<h2>أولويات المراجعة القادمة</h2><table>${pris}</table>
+${next ? `<h2>توجيهات للجلسات القادمة</h2><ul>${next}</ul>` : ""}
+<div class="sig"><span>توقيع المعلّم: ..................</span><span>اطّلاع الولي: ..................</span></div>
+<script>window.onload=()=>setTimeout(()=>print(),400)</script></body></html>`);
+  w.document.close();
+}
+
+export function ErrorPatternsCard({ studentId, studentName = "" }: { studentId: string; studentName?: string }) {
   const run = useServerFn(analyzeErrorPatterns);
   const [manual, setManual] = useState("");
   const [loading, setLoading] = useState(false);
@@ -29,6 +58,7 @@ export function ErrorPatternsCard({ studentId }: { studentId: string }) {
       <p className="text-sm text-muted-foreground">يُحلَّل سجل التسميع المحفوظ تلقائياً. أضف أخطاء سابقة غير مسجّلة (من الدفتر مثلاً) إن وُجدت.</p>
       <textarea value={manual} onChange={(e) => setManual(e.target.value)} maxLength={3000} rows={4} placeholder="مثال: البقرة 20–30 نسي الربط مرتين، أخطاء في المدود في آل عمران 1–10…" className="w-full rounded-md border bg-background p-3 text-sm" />
       <Button onClick={analyze} disabled={loading} variant="secondary" className="w-full">{loading ? "جارٍ التحليل…" : "حلّل السجل وحدّد الأولويات"}</Button>
+      {report && <Button onClick={() => printReport(report, studentName)} variant="outline" className="w-full"><Printer className="h-4 w-4" />تقرير PDF للولي (طباعة / مشاركة)</Button>}
       {report && (
         <div className="space-y-4 pt-2">
           <p className="text-sm leading-7">{report.summary}</p>
