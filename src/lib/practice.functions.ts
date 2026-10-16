@@ -80,3 +80,72 @@ export const generatePracticePlan = createServerFn({ method: "POST" })
       return { plan: null, error: "ردّ غير صالح من النموذج، حاول مرة أخرى" };
     }
   });
+
+const PatternInput = z.object({
+  studentId: z.string().uuid(),
+  manualHistory: z.string().max(3000),
+});
+
+export type PatternReport = {
+  summary: string;
+  patterns: { title: string; evidence: string; severity: "عالية" | "متوسطة" | "منخفضة" }[];
+  priorities: { rank: number; reference: string; reason: string; action: string }[];
+  nextSessions: string[];
+};
+
+const PATTERN_SYSTEM = `أنت مشرف تربوي خبير في تحفيظ القرآن الكريم وأحكام التجويد برواية حفص عن عاصم.
+ستتلقى سجل تسميع سابق لطالب (سور، آيات، عدد أخطاء، تقديرات، ملاحظات) وقد يضيف المعلّم سجلاً يدوياً.
+مهمتك: استخراج الأنماط المتكررة في الأخطاء، وترتيب أولويات المراجعة القادمة.
+قواعد صارمة:
+- لا تكتب أي نص قرآني إطلاقاً ولا تقتبس كلمات الآيات؛ استعمل الإحالات فقط (اسم السورة وأرقام الآيات).
+- إن وردت كلمات في الملاحظات فلا تُعِد كتابتها؛ قل "الكلمات المعلَّمة".
+- اعتمد على البيانات المعطاة فقط، ولا تخترع جلسات.
+- أعد JSON فقط: {"summary":string,"patterns":[{"title":string,"evidence":string,"severity":"عالية"|"متوسطة"|"منخفضة"}],"priorities":[{"rank":number,"reference":string,"reason":string,"action":string}],"nextSessions":[string]}
+- 2 إلى 5 أنماط، و3 إلى 6 أولويات مرتبة، و3 توصيات للجلسات القادمة.`;
+
+export const analyzeErrorPatterns = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => PatternInput.parse(d))
+  .handler(async ({ data, context }): Promise<{ report: PatternReport | null; error: string | null }> => {
+    const key = process.env["GEMINI_API_KEY"];
+    if (!key) return { report: null, error: "مفتاح Gemini غير مُعدّ" };
+    const { data: rows } = await context.supabase
+      .from("recitations")
+      .select("kind, from_ayah, to_ayah, mistakes, grade, note, created_at, surah:surahs(id, name)")
+      .eq("student_id", data.studentId)
+      .order("created_at", { ascending: false })
+      .limit(60);
+    const lines = (rows ?? []).map((r) => {
+      const s = (r as unknown as { surah: { id: number; name: string } | null }).surah;
+      const note = (r.note ?? "").replace(/كلمات أخطأ فيها:[^\n]*/g, (m) => `كلمات معلَّمة (${m.split("،").length})`).slice(0, 200);
+      return `${String(r.created_at).slice(0, 10)} | ${r.kind} | ${s?.name ?? "?"} ${r.from_ayah}-${r.to_ayah} | أخطاء ${r.mistakes} | ${r.grade}${note ? ` | ${note}` : ""}`;
+    });
+    if (lines.length === 0 && !data.manualHistory.trim()) return { report: null, error: "لا يوجد سجل لتحليله؛ أضف سجلاً يدوياً" };
+    const user = `السجل المحفوظ (${lines.length} جلسة، الأحدث أولاً):\n${lines.join("\n") || "لا يوجد"}\n\nسجل يدوي من المعلّم:\n${data.manualHistory || "لا يوجد"}`;
+    const body = JSON.stringify({
+      systemInstruction: { parts: [{ text: PATTERN_SYSTEM }] },
+      contents: [{ role: "user", parts: [{ text: user }] }],
+      generationConfig: { responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "low" } },
+    });
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
+    let res: Response | null = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body });
+      if (res.status !== 503 && res.status !== 429) break;
+      await new Promise((r) => setTimeout(r, 1500 * (attempt + 1) + Math.random() * 500));
+    }
+    if (!res || !res.ok) {
+      console.error("gemini error", res?.status, await res?.text().catch(() => ""));
+      if (res?.status === 429 || res?.status === 503) return { report: null, error: "خدمة الذكاء الاصطناعي مشغولة حالياً، حاول بعد قليل" };
+      return { report: null, error: "تعذّر التحليل" };
+    }
+    const json = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+    const text = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+    try {
+      const report = JSON.parse(text) as PatternReport;
+      if (!Array.isArray(report.patterns) || !Array.isArray(report.priorities)) throw new Error("shape");
+      return { report, error: null };
+    } catch {
+      return { report: null, error: "ردّ غير صالح من النموذج، حاول مرة أخرى" };
+    }
+  });
