@@ -14,3 +14,5 @@
 - Per-school roles live in school_members (never on profiles); invites + guardian emails are converted to memberships by the claim_invites() RPC on login — avoids privilege escalation and needs no admin client.
 - Quranic text is never typed or generated in code; only surah names/ayah counts are stored — spec requires verified sources with hash checks.
 - Recitation grade suggestion lives in src/lib/grading.ts with tests — single source for the rule the teacher can override.
+
+- Qiraat texts are official KFGQPC files hosted as CDN assets, SHA-256 checked in the browser before display (src/lib/qiraat.ts) — riwayat without an official digital text are linked out, never typed.
