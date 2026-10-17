@@ -3,7 +3,7 @@ import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useRiwayaAyahs } from "@/components/MushafText";
 import { useSurahs } from "@/lib/school";
-import { OFFICIAL_SITE, QURRA, RIWAYA_LABEL, type RiwayaId } from "@/lib/qiraat";
+import { OFFICIAL_SITE, QURRA, RIWAYA_LABEL, SOURCE_INFO, type RiwayaId } from "@/lib/qiraat";
 
 const TITLE = "مصاحف القراءات العشر — دار القرآن الكريم";
 const DESC = "مكتبة القراءات العشر الصغرى والكبرى: القراء العشرة ورواتهم ومصاحف الروايات المعتمدة.";
@@ -26,11 +26,25 @@ function Qiraat() {
           {QURRA.map((q) => (
             <div key={q.name} className="rounded-2xl border bg-card p-3">
               <p className="font-bold">{q.name} {q.city} <span className="text-xs text-muted-foreground">— {q.source}</span></p>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="mt-2 grid gap-2">
                 {q.rawis.map((r) => r.id ? (
-                  <button key={r.name} onClick={() => setRiwaya(r.id!)} className={`rounded-full border px-3 py-1 text-sm font-bold ${riwaya === r.id ? "border-primary bg-primary text-primary-foreground" : ""}`}>{r.name}</button>
+                  <button key={r.name} onClick={() => setRiwaya(r.id!)} className={`rounded-xl border p-3 text-right ${riwaya === r.id ? "border-primary bg-primary/10" : "bg-background"}`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold">{r.name}</span>
+                      <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">نص رقمي متوفر</span>
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">المصدر: {SOURCE_INFO[r.id].source}</p>
+                    <p className="text-xs text-muted-foreground">آخر تحقق من البصمة: {SOURCE_INFO[r.id].verifiedAt}</p>
+                  </button>
                 ) : (
-                  <a key={r.name} href={OFFICIAL_SITE} target="_blank" rel="noreferrer" className="rounded-full border border-dashed px-3 py-1 text-sm text-muted-foreground">{r.name} ↗</a>
+                  <a key={r.name} href={OFFICIAL_SITE} target="_blank" rel="noreferrer" className="block rounded-xl border border-dashed p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold">{r.name}</span>
+                      <span className="rounded-full border border-accent px-2 py-0.5 text-xs">مرجع خارجي ↗</span>
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">لا يوجد نص رقمي معتمد منشور</p>
+                    <p className="text-xs text-muted-foreground">المرجع: المصحف المطبوع — موقع مجمع الملك فهد</p>
+                  </a>
                 ))}
               </div>
             </div>
