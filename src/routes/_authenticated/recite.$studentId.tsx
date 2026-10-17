@@ -14,6 +14,7 @@ import { ExamsIjazah } from "@/components/ExamsIjazah";
 import { saveOrQueue } from "@/lib/offline";
 import { PracticePlanCard } from "@/components/PracticePlanCard";
 import { ErrorPatternsCard } from "@/components/ErrorPatternsCard";
+import { RIWAYA_LABEL, type RiwayaId } from "@/lib/qiraat";
 
 type Kind = keyof typeof KIND_LABELS;
 
@@ -45,6 +46,7 @@ function Recite({ m }: { m: Membership }) {
   const [markedWords, setMarkedWords] = useState<Set<string>>(new Set());
   const [grade, setGrade] = useState<Grade | null>(null);
   const [note, setNote] = useState("");
+  const [riwaya, setRiwaya] = useState<RiwayaId>("hafs");
   const sid = surahId ?? last?.surah_id ?? 1;
   const max = surahs?.find((s) => s.id === sid)?.ayah_count ?? 286;
   const effGrade = grade ?? gradeFromMistakes(mistakes);
@@ -103,7 +105,12 @@ function Recite({ m }: { m: Membership }) {
         </div>
         <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="ملاحظة للولي (اختياري)" className="w-full rounded-md border bg-background p-3" />
       </div>
-      <MushafText surah={sid} from={from} to={to} marked={markedWords} onToggle={toggleWord} />
+      <label className="block text-sm font-medium">رواية التسميع
+        <select value={riwaya} onChange={(e) => { setRiwaya(e.target.value as RiwayaId); setMarkedWords(new Set()); setMistakes(0); }} className="mt-1 w-full rounded-md border bg-background p-3">
+          {(Object.keys(RIWAYA_LABEL) as RiwayaId[]).map((r) => <option key={r} value={r}>{RIWAYA_LABEL[r]}</option>)}
+        </select>
+      </label>
+      <MushafText riwaya={riwaya} surah={sid} from={from} to={to} marked={markedWords} onToggle={toggleWord} />
       <PracticePlanCard surahName={surahs?.find((s) => s.id === sid)?.name ?? ""} surahId={sid} from={from} to={to} mistakes={mistakes} words={[...markedWords]} teacherNote={note} onAppendNote={(t) => setNote((n) => [n, t].filter(Boolean).join("\n"))} />
       <Button onClick={save} className="h-14 w-full text-lg font-bold">حفظ التسميع</Button>
       <ErrorPatternsCard studentId={studentId} studentName={data?.name ?? ""} />

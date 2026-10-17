@@ -12,3 +12,5 @@
 
 ## Blocked / later
 - WhatsApp/SMS parent messaging — deferred by user
+
+- [x] مكتبة مصاحف القراءات العشر (8 روايات رقمية معتمدة من مجمع الملك فهد + اختيار الرواية في التسميع)
