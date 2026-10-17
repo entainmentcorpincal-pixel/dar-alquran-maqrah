@@ -54,6 +54,18 @@ export const RIWAYA_LABEL: Record<RiwayaId, string> = {
 
 export const OFFICIAL_SITE = "https://qurancomplex.gov.sa/";
 
+/** مصدر كل نص رقمي وإصداره وتاريخ آخر مطابقة لبصمته. */
+export const SOURCE_INFO: Record<RiwayaId, { source: string; verifiedAt: string }> = {
+  hafs: { source: "نص مصحف المدينة (Tanzil uthmani-min)", verifiedAt: "2026-10-09" },
+  warsh: { source: "مجمع الملك فهد — الإصدار 10", verifiedAt: "2026-10-17" },
+  qaloon: { source: "مجمع الملك فهد — الإصدار 10", verifiedAt: "2026-10-17" },
+  doori: { source: "مجمع الملك فهد — الإصدار 9", verifiedAt: "2026-10-17" },
+  soosi: { source: "مجمع الملك فهد — الإصدار 9", verifiedAt: "2026-10-17" },
+  shouba: { source: "مجمع الملك فهد — الإصدار 8", verifiedAt: "2026-10-17" },
+  bazzi: { source: "مجمع الملك فهد — الإصدار 7", verifiedAt: "2026-10-17" },
+  qumbul: { source: "مجمع الملك فهد — الإصدار 7", verifiedAt: "2026-10-17" },
+};
+
 async function sha256Hex(buf: ArrayBuffer) {
   const h = await crypto.subtle.digest("SHA-256", buf);
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
