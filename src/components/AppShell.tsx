@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { flushQueue, pendingCount } from "@/lib/offline";
-import { Home, Users, BookOpen, UserCog, LogOut } from "lucide-react";
+import { Home, Users, BookOpen, UserCog, LogOut, Library } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMembership, isManager, type Membership } from "@/lib/school";
 import { dualDate } from "@/lib/grading";
@@ -27,11 +27,12 @@ export function AppShell({ title, children, staffOnly = true }: { title: string;
   if (isLoading || redirectTo || !m) return <div className="flex min-h-screen items-center justify-center text-muted-foreground">جارٍ التحميل…</div>;
   const { hijri, greg } = dualDate();
   const nav = m.role === "parent"
-    ? [{ to: "/parent", label: "أبنائي", icon: Home }]
+    ? [{ to: "/parent", label: "أبنائي", icon: Home }, { to: "/qiraat", label: "المصاحف", icon: Library }]
     : [
         { to: "/dashboard", label: "الرئيسية", icon: Home },
         { to: "/halaqas", label: "الحلقات", icon: BookOpen },
         { to: "/students", label: "الطلاب", icon: Users },
+        { to: "/qiraat", label: "المصاحف", icon: Library },
         ...(isManager(m.role) ? [{ to: "/team", label: "الفريق", icon: UserCog }] : []),
       ];
   return (
