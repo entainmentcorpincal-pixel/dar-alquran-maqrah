@@ -50,7 +50,7 @@ function Qiraat() {
             </div>
           ))}
         </div>
-        <p className="text-sm text-muted-foreground">الروايات ذات الخط المتقطع ليس لها نص رقمي معتمد منشور بعد؛ الرابط يفتح موقع مجمع الملك فهد لمصاحفها المطبوعة.</p>
+        <p className="text-sm text-muted-foreground">البطاقات ذات الإطار المتقطع تفتح مرجعاً خارجياً لأن نصها الرقمي المعتمد غير منشور بعد.</p>
       </section>
 
       <section className="rounded-2xl border bg-card p-4 text-sm leading-relaxed">
