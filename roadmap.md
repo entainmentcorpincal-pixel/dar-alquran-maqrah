@@ -11,6 +11,8 @@
 - Online payments — school is free, fees are cash/transfer only (user decision 2026-10-14)
 
 ## Blocked / later
-- WhatsApp/SMS parent messaging — deferred by user
+- [x] WhatsApp click-to-chat button per guardian (free, no provider)
+- [x] Installable on phone home screen (manifest)
+- Automated SMS/WhatsApp sending — needs a paid provider account
 
 - [x] مكتبة مصاحف القراءات العشر (8 روايات رقمية معتمدة من مجمع الملك فهد + اختيار الرواية في التسميع)
