@@ -15,6 +15,11 @@ export const Route = createFileRoute("/_authenticated/students")({
 });
 
 const empty = { full_name: "", gender: "male", guardian_name: "", guardian_phone: "", guardian_email: "", halaqa_id: "" };
+// Algerian local numbers (0XXXXXXXXX) → international 213XXXXXXXXX for wa.me
+function waNumber(p: string) {
+  const d = p.replace(/\D/g, "");
+  return d.startsWith("0") ? "213" + d.slice(1) : d;
+}
 
 function Students({ m }: { m: Membership }) {
   const sid = m.school_id;
@@ -101,13 +106,25 @@ function Students({ m }: { m: Membership }) {
       {isManager(m.role) && <p className="text-xs text-muted-foreground">أعمدة Excel: الاسم، الحلقة، الولي، الهاتف، البريد، الجنس.</p>}
       <div className="divide-y rounded-2xl border bg-card">
         {list.map((s) => (
-          <Link key={s.id} to="/recite/$studentId" params={{ studentId: s.id }} className="flex items-center justify-between p-3 hover:bg-muted">
-            <div>
-              <div className="font-bold">{s.full_name}</div>
-              <div className="text-sm text-muted-foreground">{hName(s.halaqa_id)}{s.guardian_name ? ` · الولي: ${s.guardian_name}` : ""}</div>
-            </div>
-            <span className="text-sm text-primary">تسميع ←</span>
-          </Link>
+          <div key={s.id} className="flex items-center gap-2 p-3 hover:bg-muted">
+            <Link to="/recite/$studentId" params={{ studentId: s.id }} className="flex flex-1 items-center justify-between">
+              <div>
+                <div className="font-bold">{s.full_name}</div>
+                <div className="text-sm text-muted-foreground">{hName(s.halaqa_id)}{s.guardian_name ? ` · الولي: ${s.guardian_name}` : ""}</div>
+              </div>
+              <span className="text-sm text-primary">تسميع ←</span>
+            </Link>
+            {s.guardian_phone && (
+              <a
+                href={`https://wa.me/${waNumber(s.guardian_phone)}?text=${encodeURIComponent(`السلام عليكم ورحمة الله، معكم دار القرآن الكريم بخصوص الطالب ${s.full_name}.`)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full border px-3 py-1 text-xs text-primary"
+              >
+                واتساب الولي
+              </a>
+            )}
+          </div>
         ))}
         {list.length === 0 && <p className="p-4 text-muted-foreground">لا يوجد طلاب.</p>}
       </div>

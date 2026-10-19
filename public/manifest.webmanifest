@@ -1,0 +1,11 @@
+{
+  "name": "دار القرآن الكريم",
+  "short_name": "دار القرآن",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#f7f3e8",
+  "theme_color": "#3f4a2a",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
