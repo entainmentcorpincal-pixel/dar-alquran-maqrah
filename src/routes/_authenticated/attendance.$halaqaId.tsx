@@ -9,6 +9,7 @@ import type { Membership } from "@/lib/school";
 import { saveOrQueue } from "@/lib/offline";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AttendanceInsightDialog } from "@/components/AttendanceInsightDialog";
 
 type Status = keyof typeof STATUS_LABELS;
 
@@ -40,7 +41,7 @@ function Attendance({ m }: { m: Membership }) {
     queryFn: async () => {
       const [h, s, a] = await Promise.all([
         supabase.from("halaqas").select("name").eq("id", halaqaId).single(),
-        supabase.from("students").select("id, full_name").eq("halaqa_id", halaqaId).order("full_name"),
+        supabase.from("students").select("id, full_name, guardian_phone").eq("halaqa_id", halaqaId).order("full_name"),
         supabase.from("attendance").select("student_id, status").eq("halaqa_id", halaqaId).eq("date", today),
       ]);
       return { name: h.data?.name ?? "", students: s.data ?? [], existing: a.data ?? [] };
@@ -102,7 +103,7 @@ function Attendance({ m }: { m: Membership }) {
             <div key={s.id} className={`rounded-2xl border bg-card p-3 ${st ? "" : "border-dashed"}`}>
               <div className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
                 <span className="truncate text-base font-bold">{s.full_name}</span>
-                <Link to="/recite/$studentId" params={{ studentId: s.id }} className="rounded-full border bg-secondary px-3 py-1.5 text-xs font-bold text-secondary-foreground">تسميع ←</Link>
+                <div className="flex gap-1.5"><AttendanceInsightDialog studentId={s.id} name={s.full_name} phone={s.guardian_phone} /><Link to="/recite/$studentId" params={{ studentId: s.id }} className="rounded-full border bg-secondary px-3 py-1.5 text-xs font-bold text-secondary-foreground">تسميع ←</Link></div>
               </div>
               <div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label={`حالة ${s.full_name}`}>
                 {ORDER.map((o) => (
