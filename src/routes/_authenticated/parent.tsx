@@ -43,10 +43,32 @@ function Parent() {
         const att = data.att.filter((a) => a.student_id === k.id);
         const rec = data.rec.filter((r) => r.student_id === k.id);
         const present = att.filter((a) => a.status === "present" || a.status === "late").length;
+        const weekAgo = Date.now() - 7 * 86400000;
+        const weekRec = rec.filter((r) => new Date(r.created_at).getTime() >= weekAgo);
+        const weekAyahs = weekRec.reduce((s, r) => s + Math.max(0, (r.to_ayah ?? 0) - (r.from_ayah ?? 0) + 1), 0);
+        const weekAbsent = att.filter((a) => a.status === "absent" && new Date(a.date).getTime() >= weekAgo).length;
+        const rate = att.length ? Math.round((present / att.length) * 100) : null;
+        const strip = att.slice(0, 14).reverse();
+        const dot: Record<string, string> = { present: "bg-primary", late: "bg-accent", absent: "bg-destructive", excused: "bg-muted-foreground" };
         return (
           <section key={k.id} className="rounded-3xl border bg-card p-4 shadow-soft">
             <h2 className="text-xl font-extrabold">{k.full_name}</h2>
-            <p className="text-sm text-muted-foreground">الحضور: {present} من {att.length} يوماً مسجَّلاً{att[0] ? ` · آخر يوم: ${STATUS_LABELS[att[0].status]}` : ""}</p>
+            {weekAbsent >= 2 && (
+              <p className="mt-2 rounded-xl border border-destructive/40 bg-destructive/10 p-2.5 text-sm font-medium text-destructive">تنبيه: غاب {weekAbsent} أيام هذا الأسبوع. يُرجى التواصل مع المعلّم.</p>
+            )}
+            <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-2xl bg-muted p-2.5"><div className="text-2xl font-extrabold text-primary">{weekRec.length}</div><div className="text-xs text-muted-foreground">تسميع هذا الأسبوع</div></div>
+              <div className="rounded-2xl bg-muted p-2.5"><div className="text-2xl font-extrabold text-primary">{weekAyahs}</div><div className="text-xs text-muted-foreground">آية هذا الأسبوع</div></div>
+              <div className="rounded-2xl bg-muted p-2.5"><div className="text-2xl font-extrabold text-primary">{rate === null ? "—" : `${rate}%`}</div><div className="text-xs text-muted-foreground">نسبة الحضور</div></div>
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">الحضور: {present} من {att.length} يوماً مسجَّلاً{att[0] ? ` · آخر يوم: ${STATUS_LABELS[att[0].status]}` : ""}</p>
+            {strip.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5" aria-label="آخر أيام الحضور">
+                {strip.map((a, i) => (
+                  <span key={i} title={`${new Date(a.date).toLocaleDateString("ar-DZ")} · ${STATUS_LABELS[a.status]}`} className={`h-5 w-5 rounded-md ${dot[a.status] ?? "bg-muted"}`} />
+                ))}
+              </div>
+            )}
             {(() => {
               const inv = data.inv.filter((i) => i.student_id === k.id);
               const due = inv.reduce((a, i) => a + Number(i.amount), 0) - data.pay.filter((p) => inv.some((i) => i.id === p.invoice_id)).reduce((a, p) => a + Number(p.amount), 0);
