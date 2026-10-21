@@ -31,7 +31,7 @@ type Filter = Status | "all" | "none";
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const PRINT_COLOR: Record<Status, string> = { present: "#2f7a3a", absent: "#b3261e", late: "#b8962e", excused: "#666" };
 
-function printAttendance(halaqa: string, day: string, rows: { name: string; status?: Status }[]) {
+function printAttendance(halaqa: string, day: string, rows: { name: string; status: Status | undefined }[]) {
   const w = window.open("", "_blank");
   if (!w) { toast.error("اسمح بفتح النوافذ المنبثقة للطباعة"); return; }
   const date = new Date(day + "T12:00:00").toLocaleDateString("ar-DZ", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
