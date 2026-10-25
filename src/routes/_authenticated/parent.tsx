@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { MushafMap } from "@/components/MushafMap";
+import { WeeklyPlanCard } from "@/components/WeeklyPlanCard";
 import { formatDZD } from "@/lib/progress";
 import { GRADE_LABELS, KIND_LABELS, STATUS_LABELS } from "@/lib/grading";
 
@@ -74,6 +75,7 @@ function Parent() {
               const due = inv.reduce((a, i) => a + Number(i.amount), 0) - data.pay.filter((p) => inv.some((i) => i.id === p.invoice_id)).reduce((a, p) => a + Number(p.amount), 0);
               return inv.length ? <p className="text-sm text-muted-foreground">الرسوم المتبقية: <span className="font-bold text-foreground">{formatDZD(due)}</span></p> : null;
             })()}
+            <WeeklyPlanCard studentId={k.id} studentName={k.full_name} />
             <div className="mt-3"><MushafMap studentId={k.id} /></div>
             <div className="mt-3 divide-y">
               {rec.slice(0, 8).map((r) => (
