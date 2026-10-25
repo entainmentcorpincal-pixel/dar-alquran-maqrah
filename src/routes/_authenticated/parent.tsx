@@ -7,7 +7,8 @@ import { AppShell } from "@/components/AppShell";
 import { MushafMap } from "@/components/MushafMap";
 import { WeeklyPlanCard } from "@/components/WeeklyPlanCard";
 import { formatDZD } from "@/lib/progress";
-import { GRADE_LABELS, KIND_LABELS, STATUS_LABELS } from "@/lib/grading";
+import { STATUS_LABELS } from "@/lib/grading";
+import { RecitationSessionsList } from "@/components/RecitationSessionsList";
 
 export const Route = createFileRoute("/_authenticated/parent")({
   head: () => ({ meta: [{ title: "متابعة الأبناء — دار القرآن الكريم" }, { name: "description", content: "حضور أبنائك وإنجازهم اليومي في الحفظ." }, { property: "og:title", content: "متابعة الأبناء — دار القرآن الكريم" }, { property: "og:description", content: "حضور أبنائك وإنجازهم اليومي في الحفظ." }] }),
@@ -24,7 +25,7 @@ function Parent() {
       const ids = (kids ?? []).map((k) => k.id);
       if (!ids.length) return { kids: [], rec: [], att: [], inv: [], pay: [] };
       const [rec, att, inv, pay] = await Promise.all([
-        supabase.from("recitations").select("*, surah:surahs(name)").in("student_id", ids).order("created_at", { ascending: false }).limit(30),
+        supabase.from("recitations").select("*, surah:surahs(name)").in("student_id", ids).order("created_at", { ascending: false }).limit(300),
         supabase.from("attendance").select("student_id, date, status").in("student_id", ids).order("date", { ascending: false }).limit(60),
         supabase.from("invoices").select("id, student_id, amount").in("student_id", ids),
         supabase.from("payments").select("invoice_id, amount"),
@@ -77,18 +78,7 @@ function Parent() {
             })()}
             <WeeklyPlanCard studentId={k.id} studentName={k.full_name} />
             <div className="mt-3"><MushafMap studentId={k.id} /></div>
-            <div className="mt-3 divide-y">
-              {rec.slice(0, 8).map((r) => (
-                <div key={r.id} className="py-2.5">
-                  <div className="flex justify-between">
-                    <span className="font-medium">{KIND_LABELS[r.kind]} · {(r as unknown as { surah: { name: string } }).surah?.name} {r.from_ayah}–{r.to_ayah}</span>
-                    <span className="font-bold text-primary">{GRADE_LABELS[r.grade]}</span>
-                  </div>
-                  <div className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString("ar-DZ")}{r.note ? ` · ${r.note}` : ""}</div>
-                </div>
-              ))}
-              {rec.length === 0 && <p className="py-2 text-muted-foreground">لا تسميع بعد.</p>}
-            </div>
+            <RecitationSessionsList sessions={rec as never} />
           </section>
         );
       })}
