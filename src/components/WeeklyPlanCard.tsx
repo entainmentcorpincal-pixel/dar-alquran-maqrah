@@ -11,7 +11,7 @@ export function WeeklyPlanCard({ studentId, studentName }: { studentId: string; 
   const [open, setOpen] = useState(false);
   const [minutes, setMinutes] = useState(30);
   const [days, setDays] = useState<string[]>(DAYS.slice(0, 6));
-  const [goal, setGoal] = useState(GOALS[1]);
+  const [goal, setGoal] = useState<string>(GOALS[1]!);
   const [note, setNote] = useState("");
   const [loading, setLoading] = useState(false);
   const [plan, setPlan] = useState<WeeklyPlan | null>(null);
@@ -31,7 +31,7 @@ export function WeeklyPlanCard({ studentId, studentName }: { studentId: string; 
     const w = window.open("", "_blank");
     if (!w) return;
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-    w.document.write(`<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>خطة مراجعة ${esc(studentName)}</title><style>body{font-family:Tajawal,Arial,sans-serif;padding:24px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:8px;text-align:right}th{background:#eee}</style></head><body><h2>دار القرآن الكريم — خطة المراجعة الأسبوعية</h2><p><b>${esc(studentName)}</b> · ${esc(goal)} · ${minutes} دقيقة يومياً</p><p>${esc(plan.summary)}</p><table><tr><th>اليوم</th><th>المهمة</th><th>الدقائق</th><th>نصيحة</th><th>✓</th></tr>${plan.days.map((d) => `<tr><td>${esc(d.day)}</td><td>${esc(d.task)}</td><td>${d.minutes}</td><td>${esc(d.tip)}</td><td></td></tr>`).join("")}</table><ul>${plan.parentTips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul><script>window.print()</script></body></html>`);
+    w.document.write(`<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>خطة مراجعة ${esc(studentName)}</title><style>body{font-family:Tajawal,Arial,sans-serif;padding:24px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:8px;text-align:right}th{background:#eee}</style></head><body><h2>دار القرآن الكريم — خطة المراجعة الأسبوعية</h2><p><b>${esc(studentName)}</b> · ${esc(goal ?? "")} · ${minutes} دقيقة يومياً</p><p>${esc(plan.summary)}</p><table><tr><th>اليوم</th><th>المهمة</th><th>الدقائق</th><th>نصيحة</th><th>✓</th></tr>${plan.days.map((d) => `<tr><td>${esc(d.day)}</td><td>${esc(d.task)}</td><td>${d.minutes}</td><td>${esc(d.tip)}</td><td></td></tr>`).join("")}</table><ul>${plan.parentTips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul><script>window.print()</script></body></html>`);
     w.document.close();
   };
 
