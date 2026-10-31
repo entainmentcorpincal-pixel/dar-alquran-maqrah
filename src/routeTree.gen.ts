@@ -33,6 +33,7 @@ import { Route as AuthenticatedAttendanceHalaqaIdRouteImport } from './routes/_a
 import { Route as AuthenticatedCertificateIdRouteImport } from './routes/_authenticated/certificate.$id'
 import { Route as AuthenticatedReceiptPaymentIdRouteImport } from './routes/_authenticated/receipt.$paymentId'
 import { Route as AuthenticatedReciteStudentIdRouteImport } from './routes/_authenticated/recite.$studentId'
+import { Route as AuthenticatedStudentStudentIdRouteImport } from './routes/_authenticated/student.$studentId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -158,6 +159,12 @@ const AuthenticatedReciteStudentIdRoute =
     path: '/recite/$studentId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedStudentStudentIdRoute =
+  AuthenticatedStudentStudentIdRouteImport.update({
+    id: '/student/$studentId',
+    path: '/student/$studentId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -183,6 +190,7 @@ export interface FileRoutesByFullPath {
   '/certificate/$id': typeof AuthenticatedCertificateIdRoute
   '/receipt/$paymentId': typeof AuthenticatedReceiptPaymentIdRoute
   '/recite/$studentId': typeof AuthenticatedReciteStudentIdRoute
+  '/student/$studentId': typeof AuthenticatedStudentStudentIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -208,6 +216,7 @@ export interface FileRoutesByTo {
   '/certificate/$id': typeof AuthenticatedCertificateIdRoute
   '/receipt/$paymentId': typeof AuthenticatedReceiptPaymentIdRoute
   '/recite/$studentId': typeof AuthenticatedReciteStudentIdRoute
+  '/student/$studentId': typeof AuthenticatedStudentStudentIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -235,6 +244,7 @@ export interface FileRoutesById {
   '/_authenticated/certificate/$id': typeof AuthenticatedCertificateIdRoute
   '/_authenticated/receipt/$paymentId': typeof AuthenticatedReceiptPaymentIdRoute
   '/_authenticated/recite/$studentId': typeof AuthenticatedReciteStudentIdRoute
+  '/_authenticated/student/$studentId': typeof AuthenticatedStudentStudentIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -262,6 +272,7 @@ export interface FileRouteTypes {
     | '/certificate/$id'
     | '/receipt/$paymentId'
     | '/recite/$studentId'
+    | '/student/$studentId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -287,6 +298,7 @@ export interface FileRouteTypes {
     | '/certificate/$id'
     | '/receipt/$paymentId'
     | '/recite/$studentId'
+    | '/student/$studentId'
   id:
     | '__root__'
     | '/'
@@ -313,6 +325,7 @@ export interface FileRouteTypes {
     | '/_authenticated/certificate/$id'
     | '/_authenticated/receipt/$paymentId'
     | '/_authenticated/recite/$studentId'
+    | '/_authenticated/student/$studentId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -493,6 +506,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReciteStudentIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/student/$studentId': {
+      id: '/_authenticated/student/$studentId'
+      path: '/student/$studentId'
+      fullPath: '/student/$studentId'
+      preLoaderRoute: typeof AuthenticatedStudentStudentIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -516,6 +536,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCertificateIdRoute: typeof AuthenticatedCertificateIdRoute
   AuthenticatedReceiptPaymentIdRoute: typeof AuthenticatedReceiptPaymentIdRoute
   AuthenticatedReciteStudentIdRoute: typeof AuthenticatedReciteStudentIdRoute
+  AuthenticatedStudentStudentIdRoute: typeof AuthenticatedStudentStudentIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -538,6 +559,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCertificateIdRoute: AuthenticatedCertificateIdRoute,
   AuthenticatedReceiptPaymentIdRoute: AuthenticatedReceiptPaymentIdRoute,
   AuthenticatedReciteStudentIdRoute: AuthenticatedReciteStudentIdRoute,
+  AuthenticatedStudentStudentIdRoute: AuthenticatedStudentStudentIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
