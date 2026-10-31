@@ -53,3 +53,10 @@ export function payslipTotal(payType: "monthly" | "per_session", rate: number, s
 export function timesOverlap(aStart: string, aEnd: string, bStart: string, bEnd: string) {
   return aStart < bEnd && bStart < aEnd;
 }
+
+/** Number of distinct ayahs covered by the given ranges, clamped to 1..ayahCount. */
+export function coveredAyahs(ranges: { from: number; to: number }[], ayahCount: number): number {
+  const covered = new Set<number>();
+  for (const r of ranges) for (let a = Math.max(1, r.from); a <= Math.min(ayahCount, r.to); a++) covered.add(a);
+  return covered.size;
+}
