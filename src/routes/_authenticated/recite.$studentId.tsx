@@ -1,8 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Minus, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { GRADES, GRADE_LABELS, KIND_LABELS, gradeFromMistakes, type Grade } from "@/lib/grading";
@@ -31,10 +31,15 @@ function Recite({ m }: { m: Membership }) {
     queryKey: ["recite", studentId],
     queryFn: async () => {
       const [s, r] = await Promise.all([
-        supabase.from("students").select("full_name").eq("id", studentId).single(),
+        supabase.from("students").select("full_name, halaqa_id").eq("id", studentId).single(),
         supabase.from("recitations").select("*, surah:surahs(name)").eq("student_id", studentId).order("created_at", { ascending: false }).limit(15),
       ]);
-      return { name: s.data?.full_name ?? "", history: r.data ?? [] };
+      let mates: { id: string; full_name: string }[] = [];
+      if (s.data?.halaqa_id) {
+        const q = await supabase.from("students").select("id, full_name").eq("halaqa_id", s.data.halaqa_id).order("full_name");
+        mates = q.data ?? [];
+      }
+      return { name: s.data?.full_name ?? "", history: r.data ?? [], mates };
     },
   });
   const last = data?.history[0];
@@ -72,9 +77,37 @@ function Recite({ m }: { m: Membership }) {
     qc.invalidateQueries({ queryKey: ["dashboard", m.school_id] });
   }
 
+  const idx = data?.mates.findIndex((x) => x.id === studentId) ?? -1;
+  const prev = idx > 0 ? data?.mates[idx - 1] : undefined;
+  const next = idx >= 0 ? data?.mates[idx + 1] : undefined;
+
+  function continueFromLast() {
+    if (!last) return;
+    const lastMax = surahs?.find((s) => s.id === last.surah_id)?.ayah_count ?? 286;
+    if (last.to_ayah >= lastMax) {
+      const ns = Math.min(114, last.surah_id + 1);
+      setSurahId(ns); setFrom(1); setTo(Math.min(5, surahs?.find((s) => s.id === ns)?.ayah_count ?? 5));
+    } else {
+      setSurahId(last.surah_id); setFrom(last.to_ayah + 1); setTo(Math.min(lastMax, last.to_ayah + 5));
+    }
+    setKind(last.kind as Kind);
+  }
+
   return (
     <div className="space-y-5">
-      <h2 className="text-2xl font-extrabold">{data?.name}</h2>
+      <div className="flex items-center justify-between gap-2">
+        {prev ? <Link to="/recite/$studentId" params={{ studentId: prev.id }} className="flex min-h-12 items-center gap-1 rounded-xl border bg-card px-3 text-sm" aria-label={`السابق: ${prev.full_name}`}><ChevronRight className="h-5 w-5" /><span className="max-w-20 truncate">{prev.full_name}</span></Link> : <span />}
+        <div className="text-center">
+          <h2 className="text-2xl font-extrabold">{data?.name}</h2>
+          {idx >= 0 && data && <p className="text-xs text-muted-foreground">{idx + 1} من {data.mates.length} في الحلقة</p>}
+        </div>
+        {next ? <Link to="/recite/$studentId" params={{ studentId: next.id }} className="flex min-h-12 items-center gap-1 rounded-xl border bg-card px-3 text-sm" aria-label={`التالي: ${next.full_name}`}><span className="max-w-20 truncate">{next.full_name}</span><ChevronLeft className="h-5 w-5" /></Link> : <span />}
+      </div>
+      {last && (
+        <button onClick={continueFromLast} className="w-full rounded-xl border border-dashed border-primary bg-primary/5 p-3 text-sm font-bold text-primary">
+          أكمل من آخر تسميع: {(last as unknown as { surah: { name: string } }).surah?.name} {last.to_ayah}
+        </button>
+      )}
       <div className="grid grid-cols-3 gap-2">
         {(Object.keys(KIND_LABELS) as Kind[]).map((k) => (
           <button key={k} onClick={() => setKind(k)} className={`rounded-xl border p-3 text-sm font-bold ${kind === k ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>{KIND_LABELS[k]}</button>
