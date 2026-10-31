@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -52,6 +52,7 @@ function Recite({ m }: { m: Membership }) {
   const [grade, setGrade] = useState<Grade | null>(null);
   const [note, setNote] = useState("");
   const [riwaya, setRiwaya] = useState<RiwayaId>("hafs");
+  useEffect(() => { setSurahId(null); setFrom(1); setTo(5); setMistakes(0); setMarkedWords(new Set()); setGrade(null); setNote(""); }, [studentId]);
   const sid = surahId ?? last?.surah_id ?? 1;
   const max = surahs?.find((s) => s.id === sid)?.ayah_count ?? 286;
   const effGrade = grade ?? gradeFromMistakes(mistakes);
