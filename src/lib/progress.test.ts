@@ -34,3 +34,10 @@ describe("timesOverlap", () => {
   it("back-to-back slots do not overlap", () => expect(timesOverlap("08:00", "09:00", "09:00", "10:00")).toBe(false));
   it("intersecting slots overlap", () => expect(timesOverlap("08:00", "09:30", "09:00", "10:00")).toBe(true));
 });
+
+import { coveredAyahs } from "./progress";
+import { describe as d2, it as i2, expect as e2 } from "vitest";
+d2("coveredAyahs", () => {
+  i2("counts overlapping ranges once", () => { e2(coveredAyahs([{ from: 1, to: 5 }, { from: 4, to: 7 }], 7)).toBe(7); });
+  i2("clamps past surah end", () => { e2(coveredAyahs([{ from: 5, to: 20 }], 7)).toBe(3); });
+});
