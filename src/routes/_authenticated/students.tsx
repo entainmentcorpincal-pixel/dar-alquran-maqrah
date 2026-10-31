@@ -107,12 +107,12 @@ function Students({ m }: { m: Membership }) {
       <div className="divide-y rounded-2xl border bg-card">
         {list.map((s) => (
           <div key={s.id} className="flex items-center gap-2 p-3 hover:bg-muted">
-            <Link to="/recite/$studentId" params={{ studentId: s.id }} className="flex flex-1 items-center justify-between">
+            <Link to="/student/$studentId" params={{ studentId: s.id }} className="flex flex-1 items-center justify-between">
               <div>
                 <div className="font-bold">{s.full_name}</div>
                 <div className="text-sm text-muted-foreground">{hName(s.halaqa_id)}{s.guardian_name ? ` · الولي: ${s.guardian_name}` : ""}</div>
               </div>
-              <span className="text-sm text-primary">تسميع ←</span>
+              <span className="text-sm text-primary">الملف ←</span>
             </Link>
             {s.guardian_phone && (
               <a
