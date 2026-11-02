@@ -74,6 +74,12 @@ function Dashboard({ m }: { m: Membership }) {
           </div>
         ))}
       </div>
+      {data && data.recorded > 0 && (
+        <div className="rounded-2xl border bg-card p-3">
+          <div className="mb-1 flex justify-between text-sm"><span className="font-bold">نسبة حضور اليوم</span><span className="font-bold text-primary">{Math.round((data.present / data.recorded) * 100)}٪</span></div>
+          <div className="h-2.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${(data.present / data.recorded) * 100}%` }} /></div>
+        </div>
+      )}
       {isManager(m.role) && (
         <div className="grid grid-cols-3 gap-2">
           <Link to="/admissions" className="rounded-2xl bg-secondary p-3 text-center font-bold text-secondary-foreground">القبول</Link>

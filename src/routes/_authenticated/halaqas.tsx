@@ -36,6 +36,14 @@ function Halaqas({ m }: { m: Membership }) {
     if (error) { toast.error("تعذّرت الإضافة"); return; }
     setName(""); qc.invalidateQueries({ queryKey: ["halaqas", sid] });
   }
+  async function rename(id: string, current: string) {
+    const n = window.prompt("الاسم الجديد للحلقة", current)?.trim();
+    if (!n || n === current) return;
+    const { error } = await supabase.from("halaqas").update({ name: n }).eq("id", id);
+    if (error) { toast.error("تعذّر التعديل"); return; }
+    toast.success("تم تعديل الاسم");
+    qc.invalidateQueries({ queryKey: ["halaqas", sid] });
+  }
   async function setTeacher(id: string, teacher_id: string) {
     await supabase.from("halaqas").update({ teacher_id: teacher_id || null }).eq("id", id);
     qc.invalidateQueries({ queryKey: ["halaqas", sid] });
@@ -56,9 +64,14 @@ function Halaqas({ m }: { m: Membership }) {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-bold">{h.name}</h3>
-                <p className="text-sm text-muted-foreground">{count} طالب</p>
+                <p className="text-sm text-muted-foreground">
+                  {count} طالب · {data.teachers.find((t) => t.user_id === h.teacher_id)?.full_name || "بلا محفّظ"}
+                </p>
               </div>
-              <Button asChild><Link to="/attendance/$halaqaId" params={{ halaqaId: h.id }}>الحضور والتسميع</Link></Button>
+              <div className="flex gap-2">
+                {manager && <Button variant="outline" className="h-11" onClick={() => rename(h.id, h.name)}>تعديل</Button>}
+                <Button asChild className="h-11"><Link to="/attendance/$halaqaId" params={{ halaqaId: h.id }}>الحضور والتسميع</Link></Button>
+              </div>
             </div>
             {manager && (
               <label className="mt-3 flex items-center gap-2 text-sm">
