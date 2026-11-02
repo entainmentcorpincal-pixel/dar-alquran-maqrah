@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Trash2 } from "lucide-react";
+import { Trash2, Printer } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { isManager, type Membership } from "@/lib/school";
@@ -68,29 +68,84 @@ function Timetable({ m }: { m: Membership }) {
     toast.success("سُجّل البديل"); refresh();
   }
 
+  function nextDateFor(weekday: number) {
+    const d = new Date(); d.setDate(d.getDate() + ((weekday - d.getDay() + 7) % 7));
+    return d.toISOString().slice(0, 10);
+  }
+  async function cancelSub(id: string) {
+    if (!window.confirm("إلغاء تكليف البديل؟")) return;
+    const { error } = await supabase.from("substitutions").delete().eq("id", id);
+    if (error) { toast.error("تعذّر الإلغاء"); return; }
+    toast.success("أُلغي التكليف"); refresh();
+  }
+  function printWeek() {
+    if (!data) return;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+    const rows = DAYS.map((d, i) => {
+      const ss = data.slots.filter((s) => s.weekday === i);
+      if (!ss.length) return "";
+      return `<tr><th>${d}</th><td>${ss.map((s) => `<div class="c"><b dir="ltr">${t5(s.start_time)}–${t5(s.end_time)}</b> ${esc(hName(s.halaqa_id))}<small>${esc(rName(s.room_id))} ${esc(person(data.halaqas.find((h) => h.id === s.halaqa_id)?.teacher_id ?? null))}</small></div>`).join("")}</td></tr>`;
+    }).join("");
+    const w = window.open("", "_blank"); if (!w) return;
+    w.document.write(`<html dir="rtl" lang="ar"><head><title>الجدول الأسبوعي</title><style>body{font-family:Tajawal,Arial;padding:24px;color:#222}header{display:flex;align-items:center;gap:12px;border-bottom:3px solid #b8963e;padding-bottom:10px;margin-bottom:16px}header img{height:56px}h1{margin:0;color:#3d4a1f}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:8px;vertical-align:top}th{background:#f3efe2;width:90px}.c{display:inline-block;margin:3px;padding:6px 8px;border:1px solid #ddd;border-radius:6px}small{display:block;color:#666}@page{size:A4}</style></head><body><header><img src="${location.origin}/favicon.svg"/><div><h1>دار القرآن الكريم</h1><div>الجدول الأسبوعي للحلقات</div></div></header><table>${rows || "<tr><td>لا يوجد جدول</td></tr>"}</table><script>onload=()=>print()</script></body></html>`);
+    w.document.close();
+  }
+
+  const today = new Date().getDay();
+  const [day, setDay] = useState(today);
+  const daySlots = (data?.slots ?? []).filter((s) => s.weekday === day);
+  const todayISOStr = todayISO();
+
   return (
     <div className="space-y-5">
-      {DAYS.map((d, i) => {
-        const day = (data?.slots ?? []).filter((s) => s.weekday === i);
-        if (!day.length) return null;
-        return (
-          <section key={d}>
-            <h3 className={`mb-2 font-bold ${i === new Date().getDay() ? "text-primary" : ""}`}>{d}</h3>
-            <div className="divide-y rounded-2xl border bg-card">
-              {day.map((s) => (
-                <div key={s.id} className="flex items-center justify-between p-3">
-                  <div><span className="font-bold" dir="ltr">{t5(s.start_time)}–{t5(s.end_time)}</span> · {hName(s.halaqa_id)}<div className="text-xs text-muted-foreground">{rName(s.room_id)} {person(data!.halaqas.find((h) => h.id === s.halaqa_id)?.teacher_id ?? null)}</div></div>
-                  {manager && <button aria-label="حذف" onClick={async () => { await supabase.from("timetable").delete().eq("id", s.id); refresh(); }}><Trash2 className="h-4 w-4 text-muted-foreground" /></button>}
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-bold">الجدول الأسبوعي</h2>
+        <Button size="sm" variant="outline" onClick={printWeek} className="gap-1"><Printer className="h-4 w-4" /> طباعة / PDF</Button>
+      </div>
+      <div className="-mx-1 flex gap-1 overflow-x-auto pb-1">
+        {DAYS.map((d, i) => {
+          const n = (data?.slots ?? []).filter((s) => s.weekday === i).length;
+          return (
+            <button key={d} onClick={() => setDay(i)} className={`min-h-12 shrink-0 rounded-xl border px-3 text-sm ${day === i ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>
+              <div className="font-bold">{d}{i === today ? " •" : ""}</div><div className="text-xs opacity-80">{n} حصة</div>
+            </button>
+          );
+        })}
+      </div>
+      <div className="space-y-2">
+        {daySlots.map((s) => {
+          const h = data!.halaqas.find((x) => x.id === s.halaqa_id);
+          const date = nextDateFor(s.weekday);
+          const subst = data!.subs.find((x) => x.halaqa_id === s.halaqa_id && x.date === date);
+          return (
+            <div key={s.id} className={`rounded-2xl border bg-card p-3 ${subst ? "border-warning" : ""}`}>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="font-bold" dir="ltr">{t5(s.start_time)}–{t5(s.end_time)}</div>
+                  <div className="font-bold text-primary">{hName(s.halaqa_id)}</div>
+                  <div className="text-xs text-muted-foreground">{rName(s.room_id) || "بلا قاعة"} · {person(h?.teacher_id ?? null) || "بلا محفّظ"}</div>
+                  {subst && <div className="mt-1 text-xs font-bold text-warning-foreground">البديل: {person(subst.substitute_id)}{subst.reason ? ` (${subst.reason})` : ""}</div>}
                 </div>
-              ))}
+                {manager && <button aria-label="حذف" className="p-2" onClick={async () => { if (!window.confirm("حذف الحصة؟")) return; await supabase.from("timetable").delete().eq("id", s.id); refresh(); }}><Trash2 className="h-4 w-4 text-muted-foreground" /></button>}
+              </div>
+              {manager && !subst && (
+                <Button size="sm" variant="secondary" className="mt-2 w-full" onClick={() => { setSub({ ...sub, halaqa_id: s.halaqa_id, date }); document.getElementById("sub-form")?.scrollIntoView({ behavior: "smooth" }); }}>
+                  تكليف بديل ({new Date(date).toLocaleDateString("ar-DZ")})
+                </Button>
+              )}
             </div>
-          </section>
-        );
-      })}
-      {data?.slots.length === 0 && <p className="text-muted-foreground">لا يوجد جدول بعد.</p>}
+          );
+        })}
+        {data && daySlots.length === 0 && <p className="rounded-2xl border border-dashed p-4 text-center text-muted-foreground">لا حصص في هذا اليوم.</p>}
+      </div>
       {!!data?.subs.length && (
         <section><h3 className="mb-2 font-bold">البدائل القادمة</h3>
-          <div className="divide-y rounded-2xl border border-warning bg-card">{data.subs.map((s) => <div key={s.id} className="p-3 text-sm">{new Date(s.date).toLocaleDateString("ar-DZ")} · {hName(s.halaqa_id)} ← {person(s.substitute_id)}{s.reason ? ` (${s.reason})` : ""}</div>)}</div>
+          <div className="divide-y rounded-2xl border border-warning bg-card">{data.subs.map((s) => (
+            <div key={s.id} className="flex items-center justify-between gap-2 p-3 text-sm">
+              <div>{s.date === todayISOStr && <span className="ml-1 rounded bg-warning px-1.5 text-xs font-bold">اليوم</span>}{new Date(s.date).toLocaleDateString("ar-DZ")} · {hName(s.halaqa_id)} ← {person(s.substitute_id)}{s.reason ? ` (${s.reason})` : ""}</div>
+              {manager && <Button size="sm" variant="ghost" onClick={() => cancelSub(s.id)}>إلغاء</Button>}
+            </div>
+          ))}</div>
         </section>
       )}
       {manager && (
