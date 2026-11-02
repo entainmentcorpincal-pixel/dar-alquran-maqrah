@@ -161,7 +161,7 @@ function Timetable({ m }: { m: Membership }) {
             <Button className="w-full">إضافة</Button>
             <p className="text-xs text-muted-foreground">يمنع النظام تعارض القاعة أو المحفّظ في الوقت نفسه.</p>
           </form>
-          <form onSubmit={addSub} className="space-y-2 rounded-2xl border bg-card p-4">
+          <form id="sub-form" onSubmit={addSub} className="space-y-2 rounded-2xl border bg-card p-4">
             <h3 className="font-bold">تعيين بديل لغياب محفّظ</h3>
             <div className="grid grid-cols-2 gap-2">
               <select value={sub.halaqa_id} onChange={(e) => setSub({ ...sub, halaqa_id: e.target.value })} className="rounded-md border bg-background p-2"><option value="">الحلقة</option>{data?.halaqas.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select>
