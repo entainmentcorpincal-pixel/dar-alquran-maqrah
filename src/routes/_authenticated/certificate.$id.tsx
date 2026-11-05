@@ -25,9 +25,12 @@ function Certificate() {
   }, [data]);
   if (!data) return <p className="p-6 text-muted-foreground">جارٍ التحميل…</p>;
   return (
-    <div className="mx-auto max-w-2xl p-4">
+    <div className="mx-auto max-w-2xl p-4 print:max-w-none print:p-0">
+      <div className="rounded-[2rem] border-2 border-primary bg-card p-2 print:break-inside-avoid">
       <div className="pattern-star rounded-3xl border-4 border-double border-accent bg-card p-8 text-center">
-        <p className="text-lg text-muted-foreground">{data.school.name}</p>
+        <img src="/favicon.svg" alt="" className="mx-auto h-20 w-20" />
+        <p className="mt-2 text-lg font-bold text-primary">{data.school.name}</p>
+        <div className="mx-auto mt-3 h-px w-40 bg-accent" />
         <h1 className="mt-4 text-3xl font-extrabold text-primary">{data.title}</h1>
         <p className="mt-6 text-lg">تشهد إدارة المدرسة بأن الطالب</p>
         <p className="mt-2 text-3xl font-extrabold">{data.student.full_name}</p>
@@ -36,7 +39,13 @@ function Certificate() {
         <div className="mt-6 flex flex-col items-center gap-1">
           {qr && <img src={qr} alt="رمز التحقق" className="h-28 w-28" />}
           <span className="text-xs text-muted-foreground" dir="ltr">{data.code}</span>
+          <span className="text-xs text-muted-foreground">امسح الرمز للتحقق من صحة الشهادة</span>
         </div>
+        <div className="mt-8 grid grid-cols-2 gap-8 text-sm text-muted-foreground">
+          <div><div className="mb-1 h-10 border-b border-dashed" />المحفّظ</div>
+          <div><div className="mb-1 h-10 border-b border-dashed" />مدير المدرسة والختم</div>
+        </div>
+      </div>
       </div>
       <Button onClick={() => window.print()} className="mt-4 w-full print:hidden">طباعة</Button>
     </div>
