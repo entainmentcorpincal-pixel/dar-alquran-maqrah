@@ -54,7 +54,7 @@ function Team({ m }: { m: Membership }) {
           <div key={x.id} className="flex justify-between p-3"><span className="font-bold">{x.full_name || "—"}</span><span className="text-muted-foreground">{ROLE_LABELS[x.role]}</span></div>
         ))}
         {data?.invites.map((x) => (
-          <div key={x.id} className="flex justify-between p-3"><span>{x.full_name} <span className="text-xs text-muted-foreground" dir="ltr">{x.email}</span></span><span className="text-warning">بانتظار الدخول</span></div>
+          <div key={x.id} className="flex justify-between p-3"><span>{x.full_name} <span className="text-xs text-muted-foreground" dir="ltr">{x.email}</span></span><span className="flex items-center gap-2"><span className="text-warning text-sm">بانتظار الدخول</span><a target="_blank" rel="noreferrer" className="rounded-lg border px-2 py-1 text-xs font-bold text-primary" href={`https://wa.me/?text=${encodeURIComponent(`السلام عليكم ${x.full_name}، دعوتك إدارة دار القرآن الكريم للانضمام ${ROLE_LABELS[x.role as "teacher"] ?? ""}. ادخل إلى https://dar-alquran-maqrah.lovable.app/login بالبريد: ${x.email}`)}`}>واتساب</a></span></div>
         ))}
       </div>
     </div>
