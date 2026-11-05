@@ -43,6 +43,11 @@ function Certs({ m }: { m: Membership }) {
             <option value="">— اختر الطالب —</option>
             {data?.students.map((s) => <option key={s.id} value={s.id}>{s.full_name}</option>)}
           </select>
+          <div className="flex flex-wrap gap-2">
+            {["شهادة إتمام حفظ جزء عمّ", "شهادة حفظ خمسة أجزاء", "شهادة حفظ القرآن الكريم كاملاً", "شهادة تفوّق في الاختبار", "شهادة حسن المواظبة"].map((t) => (
+              <button type="button" key={t} onClick={() => setF({ ...f, title: t })} className={`rounded-full border px-3 py-1.5 text-xs ${f.title === t ? "border-primary bg-secondary text-primary" : ""}`}>{t}</button>
+            ))}
+          </div>
           <Input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} required />
           <Input placeholder="تفاصيل (مثال: بتقدير ممتاز)" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
           <Button className="w-full font-bold">إصدار</Button>
