@@ -23,11 +23,18 @@ function Receipt() {
   return (
     <div className="mx-auto max-w-md p-6">
       <div className="rounded-2xl border-2 border-primary bg-card p-6">
-        <h1 className="text-center text-2xl font-extrabold text-primary">{data.school.name}</h1>
-        <p className="text-center text-muted-foreground">إيصال استلام</p>
+        <img src="/favicon.svg" alt="" className="mx-auto h-14 w-14" />
+        <h1 className="mt-2 text-center text-2xl font-extrabold text-primary">{data.school.name}</h1>
+        <p className="text-center text-muted-foreground">إيصال استلام رقم {data.receipt_no}</p>
+        <p className="mt-3 text-center text-3xl font-extrabold">{formatDZD(Number(data.amount))}</p>
         <dl className="mt-5 divide-y">
           {rows.map(([k, v]) => <div key={k} className="flex justify-between py-2"><dt className="text-muted-foreground">{k}</dt><dd className="font-bold">{v}</dd></div>)}
         </dl>
+        {Number(data.invoice.amount) > Number(data.amount) && <p className="mt-3 rounded-lg bg-muted p-2 text-center text-sm">قيمة الفاتورة: {formatDZD(Number(data.invoice.amount))}</p>}
+        <div className="mt-8 grid grid-cols-2 gap-6 text-center text-sm text-muted-foreground">
+          <div><div className="mb-1 h-8 border-b border-dashed" />توقيع المستلم</div>
+          <div><div className="mb-1 h-8 border-b border-dashed" />ختم المدرسة</div>
+        </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">جزاكم الله خيراً</p>
       </div>
       <Button onClick={() => window.print()} className="mt-4 w-full print:hidden">طباعة</Button>
