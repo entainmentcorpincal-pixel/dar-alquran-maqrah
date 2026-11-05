@@ -47,7 +47,9 @@ function Admissions({ m }: { m: Membership }) {
     toast.success("قُبل الطالب وأُضيف إلى السجل");
   }
 
-  const list = (data?.apps ?? []).filter((a) => a.status === tab);
+  const [q, setQ] = useState("");
+  const list = (data?.apps ?? []).filter((a) => a.status === tab && (!q || `${a.student_name} ${a.guardian_name} ${a.guardian_phone}`.includes(q.trim())));
+  const wa = (p: string, name: string) => { const d = p.replace(/\D/g, ""); return `https://wa.me/${d.startsWith("0") ? "213" + d.slice(1) : d}?text=${encodeURIComponent(`السلام عليكم ورحمة الله، معكم دار القرآن الكريم بخصوص طلب تسجيل ${name}.`)}`; };
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border bg-card p-3 text-sm">
@@ -59,12 +61,14 @@ function Admissions({ m }: { m: Membership }) {
           <button key={s} onClick={() => setTab(s)} className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm ${tab === s ? "border-primary bg-secondary text-primary" : ""}`}>{LABEL[s]} ({(data?.apps ?? []).filter((a) => a.status === s).length})</button>
         ))}
       </div>
+      <Input placeholder="ابحث باسم الطالب أو الولي أو الهاتف" value={q} onChange={(e) => setQ(e.target.value)} className="h-11" />
       {tab === "waitlist" && <p className="text-xs text-muted-foreground">مرتّبة حسب أسبقية التقديم.</p>}
       {list.map((a, i) => (
         <div key={a.id} className="space-y-2 rounded-2xl border bg-card p-4">
           <div className="flex justify-between"><h3 className="font-bold">{tab === "waitlist" ? `${i + 1}. ` : ""}{a.student_name}</h3><span className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleDateString("ar-DZ")}</span></div>
           <p className="text-sm text-muted-foreground">الولي: {a.guardian_name} · <span dir="ltr">{a.guardian_phone}</span>{a.prior_memorization ? ` · المحفوظ: ${a.prior_memorization}` : ""}</p>
           {a.notes && <p className="text-sm">{a.notes}</p>}
+          {a.guardian_phone && <a href={wa(a.guardian_phone, a.student_name)} target="_blank" rel="noreferrer" className="inline-block rounded-full border px-3 py-1.5 text-xs text-primary">واتساب الولي (موعد الاختبار)</a>}
           {(tab === "pending" || tab === "waitlist") && (
             <>
               <Input placeholder="نتيجة اختبار تحديد المستوى (مثال: يحفظ حزبين، تلاوة جيدة)" value={level[a.id] ?? a.placement_level} onChange={(e) => setLevel({ ...level, [a.id]: e.target.value })} />
