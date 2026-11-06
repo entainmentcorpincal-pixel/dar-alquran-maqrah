@@ -7,6 +7,7 @@ import { AppShell } from "@/components/AppShell";
 import { isManager, type Membership } from "@/lib/school";
 import { formatDZD, invoiceStatus, INVOICE_STATUS_LABELS } from "@/lib/progress";
 import { todayISO } from "@/lib/grading";
+import { printDoc, esc } from "@/lib/print-doc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -70,6 +71,11 @@ function Fees({ m }: { m: Membership }) {
           <div key={l as string} className="rounded-2xl border bg-card p-3 shadow-soft"><div className="text-lg font-extrabold text-primary">{formatDZD(v as number)}</div><div className="text-xs text-muted-foreground">{l}</div></div>
         ))}
       </div>
+      <Button variant="outline" className="w-full" onClick={() => {
+        const rows = (data?.invoices ?? []).map((i) => { const p = paidOf(i.id); return `<tr><td>${esc(name(i.student_id))}</td><td>${esc(i.title)}</td><td>${esc(i.due_date)}</td><td>${formatDZD(Number(i.amount))}</td><td>${formatDZD(p)}</td><td>${INVOICE_STATUS_LABELS[invoiceStatus(Number(i.amount), p)]}</td></tr>`; }).join("");
+        const rate = total ? Math.round((collected / total) * 100) : 0;
+        printDoc("كشف التحصيل", `بتاريخ ${new Date().toLocaleDateString("ar-DZ")}`, `<div class="stats"><div><b>${formatDZD(total)}</b>المستحق</div><div><b>${formatDZD(collected)}</b>المحصّل</div><div><b>${formatDZD(total - collected)}</b>المتبقي</div><div><b>${rate}٪</b>نسبة التحصيل</div></div><table><tr><th>الطالب</th><th>الفاتورة</th><th>الاستحقاق</th><th>المبلغ</th><th>المدفوع</th><th>الحالة</th></tr>${rows}</table>`, ["أمين الصندوق", "ختم الإدارة"]);
+      }}>تصدير كشف التحصيل (PDF)</Button>
       <form onSubmit={issue} className="space-y-2 rounded-2xl border bg-card p-4">
         <h2 className="font-bold">إصدار فواتير</h2>
         <Input value={bulk.title} onChange={(e) => setBulk({ ...bulk, title: e.target.value })} required />
