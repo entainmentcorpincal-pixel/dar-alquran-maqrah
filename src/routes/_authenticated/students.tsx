@@ -27,6 +27,8 @@ function Students({ m }: { m: Membership }) {
   const [q, setQ] = useState("");
   const [f, setF] = useState(empty);
   const [open, setOpen] = useState(false);
+  const [hf, setHf] = useState("");
+  const [edit, setEdit] = useState<(typeof empty & { id: string }) | null>(null);
   const { data } = useQuery({
     queryKey: ["students", sid],
     queryFn: async () => {
@@ -67,7 +69,23 @@ function Students({ m }: { m: Membership }) {
     toast.success(`استُورد ${payload.length} طالباً`); refresh();
   }
 
-  const list = (data?.students ?? []).filter((s) => s.full_name.includes(q));
+  async function saveEdit(e: React.FormEvent) {
+    e.preventDefault(); if (!edit) return;
+    const { id, ...rest } = edit;
+    const { error } = await supabase.from("students").update({ ...rest, halaqa_id: rest.halaqa_id || null, guardian_email: rest.guardian_email.trim().toLowerCase() || null }).eq("id", id);
+    if (error) { toast.error("تعذّر الحفظ"); return; }
+    toast.success("حُفظت التعديلات"); setEdit(null); refresh();
+  }
+
+  async function exportExcel() {
+    const XLSX = await import("xlsx");
+    const rows = list.map((s) => ({ "الاسم": s.full_name, "الحلقة": hName(s.halaqa_id), "الولي": s.guardian_name ?? "", "الهاتف": s.guardian_phone ?? "", "البريد": s.guardian_email ?? "", "الجنس": s.gender === "female" ? "أنثى" : "ذكر" }));
+    const ws = XLSX.utils.json_to_sheet(rows); ws["!views"] = [{ RTL: true }] as never;
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "الطلاب");
+    XLSX.writeFile(wb, `الطلاب-${new Date().toISOString().slice(0, 10)}.xlsx`);
+  }
+
+  const list = (data?.students ?? []).filter((s) => s.full_name.includes(q) && (!hf || (hf === "none" ? !s.halaqa_id : s.halaqa_id === hf)));
   const hName = (id: string | null) => data?.halaqas.find((h) => h.id === id)?.name ?? "بلا حلقة";
 
   return (
@@ -103,6 +121,14 @@ function Students({ m }: { m: Membership }) {
           </label>
         </div>
       )}
+      <div className="flex gap-2">
+        <select value={hf} onChange={(e) => setHf(e.target.value)} className="h-11 flex-1 rounded-md border bg-background px-2">
+          <option value="">كل الحلقات</option>
+          {data?.halaqas.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
+          <option value="none">بلا حلقة</option>
+        </select>
+        <Button type="button" variant="outline" className="h-11" onClick={exportExcel} disabled={!list.length}>تصدير Excel ({list.length})</Button>
+      </div>
       {isManager(m.role) && <p className="text-xs text-muted-foreground">أعمدة Excel: الاسم، الحلقة، الولي، الهاتف، البريد، الجنس.</p>}
       <div className="divide-y rounded-2xl border bg-card">
         {list.map((s) => (
@@ -124,10 +150,36 @@ function Students({ m }: { m: Membership }) {
                 واتساب الولي
               </a>
             )}
+            {isManager(m.role) && (
+              <button onClick={() => setEdit({ id: s.id, full_name: s.full_name, gender: s.gender ?? "male", guardian_name: s.guardian_name ?? "", guardian_phone: s.guardian_phone ?? "", guardian_email: s.guardian_email ?? "", halaqa_id: s.halaqa_id ?? "" })} className="rounded-full border px-3 py-1 text-xs">تعديل</button>
+            )}
           </div>
         ))}
         {list.length === 0 && <p className="p-4 text-muted-foreground">لا يوجد طلاب.</p>}
       </div>
+      <Dialog open={!!edit} onOpenChange={(o) => !o && setEdit(null)}>
+        <DialogContent dir="rtl">
+          <DialogHeader><DialogTitle>تعديل بيانات الطالب</DialogTitle></DialogHeader>
+          {edit && (
+            <form onSubmit={saveEdit} className="space-y-3">
+              <Input required value={edit.full_name} onChange={(e) => setEdit({ ...edit, full_name: e.target.value })} />
+              <div className="grid grid-cols-2 gap-2">
+                {([["male", "ذكر"], ["female", "أنثى"]] as const).map(([v, l]) => (
+                  <button type="button" key={v} onClick={() => setEdit({ ...edit, gender: v })} className={`rounded-lg border p-2 ${edit.gender === v ? "border-primary bg-secondary text-primary" : ""}`}>{l}</button>
+                ))}
+              </div>
+              <select value={edit.halaqa_id} onChange={(e) => setEdit({ ...edit, halaqa_id: e.target.value })} className="w-full rounded-md border bg-background p-2.5">
+                <option value="">— بلا حلقة —</option>
+                {data?.halaqas.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
+              </select>
+              <Input placeholder="اسم الولي" value={edit.guardian_name} onChange={(e) => setEdit({ ...edit, guardian_name: e.target.value })} />
+              <Input dir="ltr" placeholder="هاتف الولي" value={edit.guardian_phone} onChange={(e) => setEdit({ ...edit, guardian_phone: e.target.value })} />
+              <Input dir="ltr" type="email" placeholder="بريد الولي" value={edit.guardian_email} onChange={(e) => setEdit({ ...edit, guardian_email: e.target.value })} />
+              <Button className="w-full font-bold">حفظ التعديلات</Button>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

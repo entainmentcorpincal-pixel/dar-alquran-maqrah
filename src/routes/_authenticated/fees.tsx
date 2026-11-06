@@ -27,7 +27,7 @@ function Fees({ m }: { m: Membership }) {
     queryKey: ["fees", sid],
     queryFn: async () => {
       const [s, h, i, p] = await Promise.all([
-        supabase.from("students").select("id, full_name, halaqa_id").eq("school_id", sid).order("full_name"),
+        supabase.from("students").select("id, full_name, halaqa_id, guardian_phone").eq("school_id", sid).order("full_name"),
         supabase.from("halaqas").select("id, name").eq("school_id", sid),
         supabase.from("invoices").select("*").eq("school_id", sid).order("due_date", { ascending: false }),
         supabase.from("payments").select("*").eq("school_id", sid).order("created_at", { ascending: false }),
@@ -99,6 +99,8 @@ function Fees({ m }: { m: Membership }) {
               {open === i.id && (
                 <div className="mt-3 space-y-2">
                   {pays.map((p) => <Link key={p.id} to="/receipt/$paymentId" params={{ paymentId: p.id }} className="block text-sm text-primary underline">إيصال رقم {p.receipt_no} · {formatDZD(Number(p.amount))}</Link>)}
+                  {rem > 0 && (() => { const ph = data!.students.find((s) => s.id === i.student_id)?.guardian_phone; if (!ph) return null; const d = ph.replace(/\D/g, ""); const n = d.startsWith("0") ? "213" + d.slice(1) : d;
+                    return <a target="_blank" rel="noreferrer" className="inline-block rounded-full border px-3 py-1 text-xs text-primary" href={`https://wa.me/${n}?text=${encodeURIComponent(`السلام عليكم ورحمة الله، نذكّركم بلطف بـ«${i.title}» للطالب ${name(i.student_id)}، المبلغ المتبقي ${formatDZD(rem)}. يمكن الدفع نقداً أو تحويلاً. جزاكم الله خيراً — دار القرآن الكريم.`)}`}>تذكير الولي عبر واتساب</a>; })()}
                   {rem > 0 && (
                     <div className="space-y-2 rounded-xl bg-muted p-3">
                       <div className="flex gap-2">
