@@ -7,6 +7,7 @@ import { AppShell } from "@/components/AppShell";
 import { ROLE_LABELS } from "@/lib/grading";
 import { formatDZD, payslipTotal } from "@/lib/progress";
 import type { Membership } from "@/lib/school";
+import { printDoc, esc } from "@/lib/print-doc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -67,9 +68,19 @@ function Payroll({ m }: { m: Membership }) {
     return <div className="space-y-2"><input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="w-full rounded-md border bg-card p-2.5" />{mine.length ? mine.map((s) => <div key={s.id} className="rounded-2xl border bg-card p-4"><div className="text-2xl font-extrabold text-primary">{formatDZD(Number(s.total))}</div><div className="text-sm text-muted-foreground">{s.sessions} حصة · {s.paid ? "مدفوع" : "قيد الدفع"}</div></div>) : <p className="text-muted-foreground">لا يوجد كشف لهذا الشهر.</p>}</div>;
   }
   const totalDue = (data?.slips ?? []).reduce((a, s) => a + Number(s.total), 0);
+  const typeLabel = (t?: string) => (t === "per_session" ? "بالحصة" : "شهري");
+  function printAll() {
+    const rows = (data?.slips ?? []).map((s) => { const x = data!.members.find((k) => k.id === s.member_id); const c = data!.contracts.find((k) => k.member_id === s.member_id);
+      return `<tr><td>${esc(x?.full_name || "—")}</td><td>${typeLabel(c?.pay_type)}</td><td>${s.sessions}</td><td>${formatDZD(Number(s.base))}</td><td>${formatDZD(Number(s.bonus))}</td><td>${formatDZD(Number(s.deduction))}</td><td><b>${formatDZD(Number(s.total))}</b></td><td>${s.paid ? "مدفوع" : "مستحق"}</td></tr>`; }).join("");
+    printDoc("كشف الرواتب", `شهر ${month}`, `<div class="stats"><div><b>${data?.slips.length ?? 0}</b>كشوف صادرة</div><div><b>${formatDZD(totalDue)}</b>إجمالي الرواتب</div></div><table><tr><th>الاسم</th><th>العقد</th><th>الحصص</th><th>الأساس</th><th>مكافأة</th><th>خصم</th><th>الصافي</th><th>الحالة</th></tr>${rows || '<tr><td colspan="8">لا توجد كشوف</td></tr>'}</table>`, ["المحاسب", "مدير المدرسة والختم"]);
+  }
+  function printSlip(name: string, s: { sessions: number; base: number; bonus: number; deduction: number; total: number; paid: boolean }, payType?: string) {
+    printDoc("قسيمة راتب", `${name} — شهر ${month}`, `<table><tr><th>البيان</th><th>القيمة</th></tr><tr><td>نوع العقد</td><td>${typeLabel(payType)}</td></tr><tr><td>عدد الحصص</td><td>${s.sessions}</td></tr><tr><td>الراتب الأساسي</td><td>${formatDZD(Number(s.base))}</td></tr><tr><td>المكافآت</td><td>${formatDZD(Number(s.bonus))}</td></tr><tr><td>الخصومات</td><td>${formatDZD(Number(s.deduction))}</td></tr><tr><th>الصافي</th><th>${formatDZD(Number(s.total))}</th></tr><tr><td>الحالة</td><td>${s.paid ? "مدفوع" : "مستحق"}</td></tr></table>`, [`توقيع المستلم: ${name}`, "مدير المدرسة والختم"]);
+  }
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2"><input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="flex-1 rounded-md border bg-card p-2.5" /><span className="font-bold text-primary">{formatDZD(totalDue)}</span></div>
+      <Button variant="outline" className="w-full" onClick={printAll}>طباعة كشف الرواتب (PDF)</Button>
       {data?.members.map((x) => {
         const c = data.contracts.find((k) => k.member_id === x.id);
         const slip = data.slips.find((s) => s.member_id === x.id);
@@ -83,7 +94,8 @@ function Payroll({ m }: { m: Membership }) {
             {slip ? (
               <div className="flex items-center justify-between rounded-xl bg-muted p-3">
                 <span className="text-sm">الأساس {formatDZD(Number(slip.base))} + {formatDZD(Number(slip.bonus))} − {formatDZD(Number(slip.deduction))} = <b>{formatDZD(Number(slip.total))}</b></span>
-                {slip.paid ? <span className="text-sm font-bold text-success">مدفوع</span> : <Button size="sm" onClick={() => markPaid(slip.id)}>تأكيد الدفع</Button>}
+                <div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => printSlip(x.full_name || "—", slip, c?.pay_type)}>قسيمة</Button>
+                {slip.paid ? <span className="text-sm font-bold text-success">مدفوع</span> : <Button size="sm" onClick={() => markPaid(slip.id)}>تأكيد الدفع</Button>}</div>
               </div>
             ) : (
               <div className="flex gap-2">
