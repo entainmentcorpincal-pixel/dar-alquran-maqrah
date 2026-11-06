@@ -15,7 +15,6 @@ const TEMPLATES = [
   { title: "اختبار التجويد النظري", scope: "أحكام التجويد" },
   { title: "الاختبار النهائي — الختمة", scope: "القرآن كاملاً" },
 ];
-const SITE = "https://dar-alquran-maqrah.lovable.app";
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 function waNumber(p: string) { const d = p.replace(/\D/g, ""); return d.startsWith("0") ? "213" + d.slice(1) : d; }
 
