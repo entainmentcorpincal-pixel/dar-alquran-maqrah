@@ -68,7 +68,8 @@ function Admissions({ m }: { m: Membership }) {
           <div className="flex justify-between"><h3 className="font-bold">{tab === "waitlist" ? `${i + 1}. ` : ""}{a.student_name}</h3><span className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleDateString("ar-DZ")}</span></div>
           <p className="text-sm text-muted-foreground">الولي: {a.guardian_name} · <span dir="ltr">{a.guardian_phone}</span>{a.prior_memorization ? ` · المحفوظ: ${a.prior_memorization}` : ""}</p>
           {a.notes && <p className="text-sm">{a.notes}</p>}
-          {a.guardian_phone && <a href={wa(a.guardian_phone, a.student_name)} target="_blank" rel="noreferrer" className="inline-block rounded-full border px-3 py-1.5 text-xs text-primary">واتساب الولي (موعد الاختبار)</a>}
+          {a.guardian_phone && tab !== "accepted" && <a href={wa(a.guardian_phone, a.student_name)} target="_blank" rel="noreferrer" className="inline-block rounded-full border px-3 py-1.5 text-xs text-primary">واتساب الولي (موعد الاختبار)</a>}
+          {a.guardian_phone && tab === "accepted" && <a href={wa(a.guardian_phone, a.student_name).replace(/text=.*$/, "text=" + encodeURIComponent(`السلام عليكم ورحمة الله، يسرّ دار القرآن الكريم إبلاغكم بقبول ${a.student_name} في حلقاتها. بارك الله فيكم.`))} target="_blank" rel="noreferrer" className="inline-block rounded-full border px-3 py-1.5 text-xs text-primary">واتساب الولي (تهنئة بالقبول)</a>}
           {(tab === "pending" || tab === "waitlist") && (
             <>
               <Input placeholder="نتيجة اختبار تحديد المستوى (مثال: يحفظ حزبين، تلاوة جيدة)" value={level[a.id] ?? a.placement_level} onChange={(e) => setLevel({ ...level, [a.id]: e.target.value })} />
