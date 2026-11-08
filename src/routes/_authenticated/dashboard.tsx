@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
@@ -142,6 +144,41 @@ function Dashboard({ m }: { m: Membership }) {
           })}
         </div>
       </section>
+    </div>
+  );
+}
+
+function waNum(p: string) {
+  const d = p.replace(/\D/g, "");
+  return d.startsWith("0") ? `213${d.slice(1)}` : d;
+}
+
+function StudentSearch({ sid }: { sid: string }) {
+  const [q, setQ] = useState("");
+  const { data: list } = useQuery({
+    queryKey: ["dash-students", sid],
+    queryFn: async () => (await supabase.from("students").select("id, full_name, guardian_phone").eq("school_id", sid).order("full_name")).data ?? [],
+  });
+  const term = q.trim();
+  const hits = term ? (list ?? []).filter((s) => s.full_name.includes(term)).slice(0, 6) : [];
+  return (
+    <div className="space-y-2">
+      <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن طالب بالاسم…" className="h-12 rounded-2xl" />
+      {term && (
+        <div className="divide-y rounded-2xl border bg-card">
+          {hits.length === 0 && <p className="p-3 text-sm text-muted-foreground">لا نتائج.</p>}
+          {hits.map((s) => (
+            <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
+              <span className="font-bold">{s.full_name}</span>
+              <div className="flex gap-2 text-sm font-bold">
+                <Link to="/recite/$studentId" params={{ studentId: s.id }} className="rounded-xl bg-primary px-3 py-2 text-primary-foreground">تسميع</Link>
+                <Link to="/student/$studentId" params={{ studentId: s.id }} className="rounded-xl bg-secondary px-3 py-2 text-secondary-foreground">الملف</Link>
+                {s.guardian_phone && <a href={`https://wa.me/${waNum(s.guardian_phone)}`} target="_blank" rel="noreferrer" className="rounded-xl bg-secondary px-3 py-2 text-secondary-foreground">واتساب</a>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
