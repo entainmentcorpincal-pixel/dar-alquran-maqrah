@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
@@ -43,7 +45,7 @@ function Dashboard({ m }: { m: Membership }) {
     queryFn: async () => {
       const since = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
       const [st, ab, rc] = await Promise.all([
-        supabase.from("students").select("id, full_name").eq("school_id", sid),
+        supabase.from("students").select("id, full_name, guardian_phone").eq("school_id", sid),
         supabase.from("attendance").select("student_id").eq("school_id", sid).eq("status", "absent").gte("date", since),
         supabase.from("recitations").select("student_id, created_at").eq("school_id", sid).gte("created_at", new Date(Date.now() - 60 * 864e5).toISOString()).order("created_at", { ascending: false }),
       ]);
@@ -51,7 +53,7 @@ function Dashboard({ m }: { m: Membership }) {
         const abs = (ab.data ?? []).filter((a) => a.student_id === s.id).length;
         const last = (rc.data ?? []).find((r) => r.student_id === s.id);
         const days = last ? Math.floor((Date.now() - new Date(last.created_at).getTime()) / 864e5) : null;
-        return { id: s.id, name: s.full_name, msg: earlyWarning(abs, days) };
+        return { id: s.id, name: s.full_name, phone: (s as { guardian_phone?: string | null }).guardian_phone ?? null, msg: earlyWarning(abs, days) };
       }).filter((x) => x.msg).slice(0, 8);
     },
   });
@@ -66,6 +68,7 @@ function Dashboard({ m }: { m: Membership }) {
           ))}
         </div>
       )}
+      <StudentSearch sid={sid} />
       <div className="grid grid-cols-3 gap-3">
         {stats.map((s) => (
           <div key={s.l} className="rounded-2xl border bg-card p-4 text-center shadow-soft">
@@ -115,7 +118,10 @@ function Dashboard({ m }: { m: Membership }) {
           <h2 className="mb-3 text-lg font-bold">يحتاجون متابعة</h2>
           <div className="divide-y rounded-2xl border border-warning bg-card">
             {warnings.map((w) => (
-              <Link key={w.id} to="/recite/$studentId" params={{ studentId: w.id }} className="flex justify-between p-3"><span className="font-bold">{w.name}</span><span className="text-sm text-muted-foreground">{w.msg}</span></Link>
+              <div key={w.id} className="flex items-center justify-between gap-2 p-3">
+                <Link to="/student/$studentId" params={{ studentId: w.id }} className="min-w-0 flex-1"><span className="block font-bold">{w.name}</span><span className="text-sm text-muted-foreground">{w.msg}</span></Link>
+                {w.phone && <a href={`https://wa.me/${waNum(w.phone)}?text=${encodeURIComponent(`السلام عليكم ورحمة الله، نود الاطمئنان على ${w.name}: ${w.msg}. دار القرآن الكريم`)}`} target="_blank" rel="noreferrer" className="shrink-0 rounded-xl bg-secondary px-3 py-2 text-sm font-bold text-secondary-foreground">واتساب</a>}
+              </div>
             ))}
           </div>
         </section>
@@ -138,6 +144,41 @@ function Dashboard({ m }: { m: Membership }) {
           })}
         </div>
       </section>
+    </div>
+  );
+}
+
+function waNum(p: string) {
+  const d = p.replace(/\D/g, "");
+  return d.startsWith("0") ? `213${d.slice(1)}` : d;
+}
+
+function StudentSearch({ sid }: { sid: string }) {
+  const [q, setQ] = useState("");
+  const { data: list } = useQuery({
+    queryKey: ["dash-students", sid],
+    queryFn: async () => (await supabase.from("students").select("id, full_name, guardian_phone").eq("school_id", sid).order("full_name")).data ?? [],
+  });
+  const term = q.trim();
+  const hits = term ? (list ?? []).filter((s) => s.full_name.includes(term)).slice(0, 6) : [];
+  return (
+    <div className="space-y-2">
+      <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن طالب بالاسم…" className="h-12 rounded-2xl" />
+      {term && (
+        <div className="divide-y rounded-2xl border bg-card">
+          {hits.length === 0 && <p className="p-3 text-sm text-muted-foreground">لا نتائج.</p>}
+          {hits.map((s) => (
+            <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
+              <span className="font-bold">{s.full_name}</span>
+              <div className="flex gap-2 text-sm font-bold">
+                <Link to="/recite/$studentId" params={{ studentId: s.id }} className="rounded-xl bg-primary px-3 py-2 text-primary-foreground">تسميع</Link>
+                <Link to="/student/$studentId" params={{ studentId: s.id }} className="rounded-xl bg-secondary px-3 py-2 text-secondary-foreground">الملف</Link>
+                {s.guardian_phone && <a href={`https://wa.me/${waNum(s.guardian_phone)}`} target="_blank" rel="noreferrer" className="rounded-xl bg-secondary px-3 py-2 text-secondary-foreground">واتساب</a>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
