@@ -43,7 +43,7 @@ function Dashboard({ m }: { m: Membership }) {
     queryFn: async () => {
       const since = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
       const [st, ab, rc] = await Promise.all([
-        supabase.from("students").select("id, full_name").eq("school_id", sid),
+        supabase.from("students").select("id, full_name, guardian_phone").eq("school_id", sid),
         supabase.from("attendance").select("student_id").eq("school_id", sid).eq("status", "absent").gte("date", since),
         supabase.from("recitations").select("student_id, created_at").eq("school_id", sid).gte("created_at", new Date(Date.now() - 60 * 864e5).toISOString()).order("created_at", { ascending: false }),
       ]);
@@ -51,7 +51,7 @@ function Dashboard({ m }: { m: Membership }) {
         const abs = (ab.data ?? []).filter((a) => a.student_id === s.id).length;
         const last = (rc.data ?? []).find((r) => r.student_id === s.id);
         const days = last ? Math.floor((Date.now() - new Date(last.created_at).getTime()) / 864e5) : null;
-        return { id: s.id, name: s.full_name, msg: earlyWarning(abs, days) };
+        return { id: s.id, name: s.full_name, phone: (s as { guardian_phone?: string | null }).guardian_phone ?? null, msg: earlyWarning(abs, days) };
       }).filter((x) => x.msg).slice(0, 8);
     },
   });
@@ -66,6 +66,7 @@ function Dashboard({ m }: { m: Membership }) {
           ))}
         </div>
       )}
+      <StudentSearch sid={sid} />
       <div className="grid grid-cols-3 gap-3">
         {stats.map((s) => (
           <div key={s.l} className="rounded-2xl border bg-card p-4 text-center shadow-soft">
@@ -115,7 +116,10 @@ function Dashboard({ m }: { m: Membership }) {
           <h2 className="mb-3 text-lg font-bold">يحتاجون متابعة</h2>
           <div className="divide-y rounded-2xl border border-warning bg-card">
             {warnings.map((w) => (
-              <Link key={w.id} to="/recite/$studentId" params={{ studentId: w.id }} className="flex justify-between p-3"><span className="font-bold">{w.name}</span><span className="text-sm text-muted-foreground">{w.msg}</span></Link>
+              <div key={w.id} className="flex items-center justify-between gap-2 p-3">
+                <Link to="/student/$studentId" params={{ studentId: w.id }} className="min-w-0 flex-1"><span className="block font-bold">{w.name}</span><span className="text-sm text-muted-foreground">{w.msg}</span></Link>
+                {w.phone && <a href={`https://wa.me/${waNum(w.phone)}?text=${encodeURIComponent(`السلام عليكم ورحمة الله، نود الاطمئنان على ${w.name}: ${w.msg}. دار القرآن الكريم`)}`} target="_blank" rel="noreferrer" className="shrink-0 rounded-xl bg-secondary px-3 py-2 text-sm font-bold text-secondary-foreground">واتساب</a>}
+              </div>
             ))}
           </div>
         </section>
