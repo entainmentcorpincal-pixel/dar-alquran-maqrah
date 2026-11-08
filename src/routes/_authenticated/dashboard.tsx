@@ -63,9 +63,22 @@ function Dashboard({ m }: { m: Membership }) {
       {ramadan && <div className="rounded-2xl border-2 border-accent bg-accent/15 p-3 text-center font-bold">رمضان مبارك — وضع رمضان مفعّل: ركّزوا على المراجعة والختمات</div>}
       {prayer && (
         <div className="grid grid-cols-5 gap-1 rounded-2xl border bg-card p-3 text-center text-xs">
-          {([["الفجر", prayer.fajr], ["الظهر", prayer.dhuhr], ["العصر", prayer.asr], ["المغرب", prayer.maghrib], ["العشاء", prayer.isha]] as const).map(([l, t]) => (
-            <div key={l}><div className="text-muted-foreground">{l}</div><div className="mt-0.5 text-base font-bold text-primary" dir="ltr">{t}</div></div>
-          ))}
+          {(() => {
+            const list = [["الفجر", prayer.fajr], ["الظهر", prayer.dhuhr], ["العصر", prayer.asr], ["المغرب", prayer.maghrib], ["العشاء", prayer.isha]] as const;
+            const now = new Date(); const mins = now.getHours() * 60 + now.getMinutes();
+            const toM = (t?: string) => { const [h, mm] = (t ?? "0:0").split(":").map(Number); return (h ?? 0) * 60 + (mm ?? 0); };
+            const next = list.findIndex(([, t]) => toM(t) > mins);
+            return list.map(([l, t], i) => {
+              const left = i === next ? toM(t) - mins : null;
+              return (
+                <div key={l} className={i === next ? "rounded-xl bg-primary/10 py-1 ring-1 ring-primary" : "py-1"}>
+                  <div className="text-muted-foreground">{l}</div>
+                  <div className="mt-0.5 text-base font-bold text-primary" dir="ltr">{t}</div>
+                  {left !== null && <div className="text-[10px] font-bold text-primary">بعد {left >= 60 ? `${Math.floor(left / 60)}س ` : ""}{left % 60}د</div>}
+                </div>
+              );
+            });
+          })()}
         </div>
       )}
       <StudentSearch sid={sid} />
