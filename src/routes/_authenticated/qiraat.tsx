@@ -43,7 +43,7 @@ function Qiraat() {
         <div className="rounded-2xl border bg-card p-4">
           {loading ? <p className="text-muted-foreground">جارٍ تحميل المصحف والتحقق من سلامته…</p>
             : error ? <p className="text-destructive">تعذّر تحميل المصحف أو فشل التحقق من سلامته.</p>
-            : <p className="leading-loose" style={{ fontFamily: font, fontSize: size }}>{ayahs.map((a, i) => <span key={i}>{a} <span className="text-base text-accent">﴿{(i + 1).toLocaleString("ar-EG")}﴾</span> </span>)}</p>}
+            : <p className="leading-loose" style={{ fontFamily: font, fontSize: size }}>{ayahs.join(" ")}</p>}
         </div>
         <div className="grid grid-cols-2 gap-2">
           <button disabled={surah <= 1} onClick={() => go(-1)} className="flex min-h-12 items-center justify-center gap-1 rounded-xl border bg-card disabled:opacity-40"><ChevronRight className="h-4 w-4" />السورة السابقة</button>
