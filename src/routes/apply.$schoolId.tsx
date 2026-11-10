@@ -39,7 +39,7 @@ function Apply() {
     <div className="bg-hero pattern-star min-h-screen px-4 py-8">
       <div className="mx-auto max-w-md rounded-3xl bg-card p-6 shadow-soft">
         {!school ? <p className="text-center">المدرسة غير موجودة.</p> : !school.admissions_open ? <p className="text-center">التسجيل مغلق حالياً في {school.name}.</p> : done ? (
-          <div className="text-center"><BadgeCheck className="mx-auto h-14 w-14 text-success" /><h1 className="mt-3 text-xl font-extrabold">وصل طلبكم، بارك الله فيكم</h1><p className="mt-2 text-muted-foreground">ستتواصل معكم إدارة {school.name} قريباً.</p></div>
+          <div className="text-center"><BadgeCheck className="mx-auto h-14 w-14 text-success" /><h1 className="mt-3 text-xl font-extrabold">وصل طلبكم، بارك الله فيكم</h1><p className="mt-2 text-muted-foreground">ستتواصل معكم إدارة {school.name} قريباً.</p><p className="mt-3 text-sm">اسم الطالب: <b>{f.student_name}</b> · {new Date().toLocaleDateString("ar-DZ")}</p></div>
         ) : (
           <>
             <h1 className="text-2xl font-extrabold text-primary">طلب تسجيل</h1>
@@ -55,7 +55,7 @@ function Apply() {
               <div className="space-y-1"><Label>اسم الولي</Label><Input required value={f.guardian_name} onChange={set("guardian_name")} /></div>
               <div className="space-y-1"><Label>هاتف الولي</Label><Input required dir="ltr" value={f.guardian_phone} onChange={set("guardian_phone")} /></div>
               <div className="space-y-1"><Label>بريد الولي (اختياري، للمتابعة)</Label><Input dir="ltr" type="email" value={f.guardian_email} onChange={set("guardian_email")} /></div>
-              <div className="space-y-1"><Label>المحفوظ سابقاً</Label><Input placeholder="مثال: جزء عمّ" value={f.prior} onChange={set("prior")} /></div>
+              <div className="space-y-1"><Label>المحفوظ سابقاً</Label><div className="flex flex-wrap gap-1">{["مبتدئ", "قصار السور", "جزء عمّ", "جزءان", "خمسة أجزاء فأكثر"].map((p) => <button type="button" key={p} onClick={() => setF({ ...f, prior: p })} className={`rounded-full border px-3 py-1.5 text-xs ${f.prior === p ? "border-primary bg-secondary text-primary" : ""}`}>{p}</button>)}</div><Input placeholder="أو اكتب المحفوظ بدقة" value={f.prior} onChange={set("prior")} /></div>
               <div className="space-y-1"><Label>ملاحظات</Label><Input value={f.notes} onChange={set("notes")} /></div>
               <Button disabled={busy} className="h-12 w-full text-base font-bold">إرسال الطلب</Button>
             </form>
