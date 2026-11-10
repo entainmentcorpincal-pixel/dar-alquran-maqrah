@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
@@ -29,6 +30,14 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState(false);
+  useEffect(() => { supabase.auth.getSession().then(({ data }) => { if (data.session) nav({ to: "/dashboard", replace: true }); }); }, [nav]);
+
+  async function forgot() {
+    if (!email) { toast.error("اكتب بريدك أولاً"); return; }
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
+    if (error) toast.error("تعذّر الإرسال، حاول لاحقاً"); else toast.success("أرسلنا رابط تغيير كلمة المرور إلى بريدك.");
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -47,7 +56,8 @@ function AuthPage() {
       }
       nav({ to: "/dashboard" });
     } catch (err) {
-      toast.error(err instanceof Error && err.message.includes("Invalid") ? "البريد أو كلمة المرور غير صحيحة" : "تعذّر الإكمال، حاول مجدداً");
+      const m = err instanceof Error ? err.message : "";
+      toast.error(m.includes("Invalid") ? "البريد أو كلمة المرور غير صحيحة" : m.includes("not confirmed") ? "لم يُؤكَّد البريد بعد — افتح رابط التأكيد في بريدك" : m.includes("already registered") ? "هذا البريد مسجّل، سجّل الدخول" : !navigator.onLine ? "لا يوجد اتصال بالإنترنت" : "تعذّر الإكمال، حاول مجدداً");
     } finally { setBusy(false); }
   }
 
@@ -69,8 +79,9 @@ function AuthPage() {
             <div className="space-y-1.5"><Label>الاسم الكامل</Label><Input required value={name} onChange={(e) => setName(e.target.value)} className="h-12 text-base" /></div>
           )}
           <div className="space-y-1.5"><Label>البريد الإلكتروني</Label><Input dir="ltr" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 text-base" /></div>
-          <div className="space-y-1.5"><Label>كلمة المرور</Label><Input dir="ltr" type="password" minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 text-base" /></div>
-          <Button disabled={busy} className="h-12 w-full text-base font-bold">{mode === "in" ? "دخول" : "إنشاء الحساب"}</Button>
+          <div className="space-y-1.5"><Label>كلمة المرور</Label><div className="relative"><Input dir="ltr" type={show ? "text" : "password"} minLength={6} required autoComplete={mode === "in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 pl-12 text-base" /><button type="button" aria-label={show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"} onClick={() => setShow(!show)} className="absolute left-1 top-1 grid h-10 w-10 place-items-center text-muted-foreground">{show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}</button></div>
+            {mode === "in" && <button type="button" onClick={forgot} className="text-sm text-primary">نسيت كلمة المرور؟</button>}</div>
+          <Button disabled={busy} className="h-12 w-full text-base font-bold">{busy ? "جارٍ…" : mode === "in" ? "دخول" : "إنشاء الحساب"}</Button>
         </form>
         <Button variant="outline" onClick={google} className="mt-3 h-12 w-full text-base">المتابعة بحساب Google</Button>
         <button onClick={() => setMode(mode === "in" ? "up" : "in")} className="mt-4 w-full text-sm text-primary underline-offset-4 hover:underline">
