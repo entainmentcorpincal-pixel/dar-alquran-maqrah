@@ -56,6 +56,17 @@ function Admissions({ m }: { m: Membership }) {
         رابط التسجيل للأولياء:
         <div className="mt-1 flex gap-2"><Input readOnly dir="ltr" value={link} className="text-xs" /><Button variant="secondary" onClick={() => { navigator.clipboard.writeText(link); toast.success("نُسخ الرابط"); }}>نسخ</Button></div>
       </div>
+      <div className="grid grid-cols-3 gap-2 text-center">
+        {(["pending", "waitlist", "accepted"] as St[]).map((s) => (
+          <div key={s} className="rounded-2xl border bg-card p-3"><b className="block text-xl text-primary">{(data?.apps ?? []).filter((a) => a.status === s).length}</b><span className="text-xs text-muted-foreground">{LABEL[s]}</span></div>
+        ))}
+      </div>
+      <Button variant="outline" className="w-full" onClick={() => {
+        const cell = (v: unknown) => { let s = String(v ?? ""); if (/^[=+\-@]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
+        const rows = [["الطالب", "تاريخ الميلاد", "الولي", "الهاتف", "المحفوظ", "المستوى", "الحالة", "تاريخ التقديم"], ...(data?.apps ?? []).map((a) => [a.student_name, a.birth_date, a.guardian_name, a.guardian_phone, a.prior_memorization, a.placement_level, LABEL[a.status as St], new Date(a.created_at).toLocaleDateString("ar-DZ")])];
+        const blob = new Blob(["\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
+        const u = URL.createObjectURL(blob); const el = document.createElement("a"); el.href = u; el.download = "المتقدمون.csv"; el.click(); URL.revokeObjectURL(u);
+      }}>تنزيل كشف المتقدمين (Excel)</Button>
       <div className="flex gap-2 overflow-x-auto">
         {(Object.keys(LABEL) as St[]).map((s) => (
           <button key={s} onClick={() => setTab(s)} className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm ${tab === s ? "border-primary bg-secondary text-primary" : ""}`}>{LABEL[s]} ({(data?.apps ?? []).filter((a) => a.status === s).length})</button>
